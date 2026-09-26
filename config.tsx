@@ -20,11 +20,14 @@ export const MESSAGE = {
 
   INVALID_EMAIL: "Please enter a valid email address",
   PASSWORD_CONFIRMATION: "Password confirmation does not match",
-  SIGNIN_FAILED: "Invalid email or password. Please try again",
+
+  REGISTER_FAILED: "Email is already registered",
+  LOGIN_FAILED: "Invalid email or password. Please try again",
 };
 
 export const MODAL_TITLE = {
-  SIGNIN_FAILED: "Login Failed",
+  REGISTER_FAILED: "Register Failed",
+  LOGIN_FAILED: "Login Failed",
 };
 
 export const INIT_FIELD = {

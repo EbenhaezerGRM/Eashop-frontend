@@ -2,13 +2,14 @@ import { useState } from "react";
 import { Link } from "react-router";
 
 import { Button, InputText } from "../components/custom";
-import { INIT_FIELD } from "../../config";
+import { INIT_FIELD, MESSAGE, MODAL_TITLE } from "../../config";
 import {
   validateEmail,
   validateMinLength,
   validateRequired,
   type FormField,
 } from "../utils/validation";
+import { useModal } from "../hooks/useModal";
 
 import { lowPolyBg } from "../assets";
 
@@ -22,6 +23,8 @@ interface RegisterForm {
 }
 
 function Register() {
+  const { handleOpenModalAlert } = useModal();
+
   const [form, setForm] = useState<RegisterForm>({
     fullName: { ...INIT_FIELD.inputText },
     dateOfBirth: { ...INIT_FIELD.inputDateTime },
@@ -110,7 +113,14 @@ function Register() {
       password: validatedForm.password.value,
     };
 
-    console.log("Register payload:", payload);
+    if (payload.email === "test@gmail.com") {
+      handleOpenModalAlert({
+        title: MODAL_TITLE.REGISTER_FAILED,
+        message: MESSAGE.REGISTER_FAILED,
+      });
+    } else {
+      console.log("Register payload:", payload);
+    }
   };
 
   return (

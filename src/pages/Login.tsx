@@ -76,8 +76,8 @@ function LoginPage() {
       console.log("Login payload:", payload);
     } else {
       handleOpenModalAlert({
-        title: MODAL_TITLE.SIGNIN_FAILED,
-        message: MESSAGE.SIGNIN_FAILED,
+        title: MODAL_TITLE.LOGIN_FAILED,
+        message: MESSAGE.LOGIN_FAILED,
       });
     }
   };
