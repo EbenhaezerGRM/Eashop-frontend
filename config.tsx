@@ -1,0 +1,51 @@
+export const API_ACTION = {
+  PRODUCT: {
+    // PRODUCT_LIST: "product/product-list",
+  },
+};
+
+export const PAGE_ROUTE_PATH = {
+  HOME: "/",
+  LOGIN: "/login",
+  REGISTER: "/register",
+  SEARCH: "/search",
+};
+
+export const MESSAGE = {
+  REQUIRED: "This field is required",
+  MIN_LENGTH: (minLength: number) =>
+    `Minimum length is ${minLength} characters`,
+  MAX_LENGTH: (maxLength: number) =>
+    `Maximum length is ${maxLength} characters`,
+
+  INVALID_EMAIL: "Please enter a valid email address",
+  PASSWORD_CONFIRMATION: "Password confirmation does not match",
+  SIGNIN_FAILED: "Invalid email or password. Please try again",
+};
+
+export const MODAL_TITLE = {
+  SIGNIN_FAILED: "Login Failed",
+};
+
+export const INIT_FIELD = {
+  inputText: {
+    value: "",
+    statusErr: false,
+    message: "",
+  },
+
+  inputDateTime: {
+    value: "",
+    statusErr: false,
+    message: "",
+  },
+};
+
+export const MAX_PHOTO_SIZE = 1 * 1024 * 1024;
+export const TYPE_PHOTO_UPLOAD = "jpeg,jpg,png";
+
+export const RESULT_STATUS = {
+  OK: 200,
+  NOT_FOUND: 404,
+  SERVER_ERROR: 500,
+};

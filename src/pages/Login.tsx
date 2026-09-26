@@ -1,0 +1,146 @@
+import { useState } from "react";
+import { Link } from "react-router";
+
+import { Button, InputText } from "../components/custom";
+import { INIT_FIELD, MESSAGE, MODAL_TITLE } from "../../config";
+import {
+  validateEmail,
+  validateRequired,
+  type FormField,
+} from "../utils/validation";
+import { useModal } from "../hooks/useModal";
+
+import { logo, lowPolyBg } from "../assets";
+
+interface LoginForm {
+  email: FormField;
+  password: FormField;
+}
+
+function LoginPage() {
+  const { handleOpenModalAlert } = useModal();
+
+  const [form, setForm] = useState<LoginForm>({
+    email: { ...INIT_FIELD.inputText },
+    password: { ...INIT_FIELD.inputText },
+  });
+
+  const handleChangeForm = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const { name, value } = event.target;
+
+    setForm((prev) => ({
+      ...prev,
+      [name]: {
+        ...prev[name as keyof LoginForm],
+        value,
+        statusErr: false,
+        message: "",
+      },
+    }));
+  };
+
+  const validateForm = () => {
+    const newForm = {
+      ...form,
+    };
+
+    let isValid = true;
+
+    newForm.email = validateEmail(newForm.email);
+    if (newForm.email.statusErr) isValid = false;
+
+    newForm.password = validateRequired(newForm.password);
+    if (newForm.password.statusErr) isValid = false;
+
+    setForm(newForm);
+
+    return {
+      isValid,
+      form: newForm,
+    };
+  };
+
+  const handleLogin = async () => {
+    const { isValid, form: validatedForm } = validateForm();
+
+    if (!isValid) {
+      return;
+    }
+
+    const payload = {
+      email: validatedForm.email.value.trim(),
+      password: validatedForm.password.value,
+    };
+
+    if (payload.email === "test@gmail.com") {
+      console.log("Login payload:", payload);
+    } else {
+      handleOpenModalAlert({
+        title: MODAL_TITLE.SIGNIN_FAILED,
+        message: MESSAGE.SIGNIN_FAILED,
+      });
+    }
+  };
+
+  return (
+    <div
+      className="flex min-h-screen items-center justify-center bg-cover bg-center px-6 py-10"
+      style={{ backgroundImage: `url(${lowPolyBg})` }}
+    >
+      <div className="w-full max-w-md rounded-3xl bg-white p-10 shadow-xl">
+        <div className="mb-6 text-center">
+          <img src={logo} alt="Eashop" className="mx-auto h-35 w-auto" />
+        </div>
+
+        <div className="space-y-4">
+          <InputText
+            name="email"
+            label="Email"
+            type="email"
+            value={form.email.value}
+            error={form.email.statusErr}
+            errorMessage={form.email.message}
+            onChange={handleChangeForm}
+            maxLength={100}
+            autoComplete="email"
+            mandatory
+          />
+
+          <div className="relative">
+            <InputText
+              name="password"
+              label="Password"
+              value={form.password.value}
+              error={form.password.statusErr}
+              errorMessage={form.password.message}
+              onChange={handleChangeForm}
+              maxLength={100}
+              autoComplete="current-password"
+              mandatory
+              className="pr-11"
+            />
+          </div>
+        </div>
+
+        <div className="mt-8 text-center text-sm">
+          <span className="text-primary-text/70">
+            Don&apos;t have an account?{" "}
+          </span>
+
+          <Link
+            to="/register"
+            className="font-medium text-primary-text underline-offset-4 hover:underline"
+          >
+            Register
+          </Link>
+        </div>
+
+        <Button variant="bold" fullWidth onClick={handleLogin} className="mt-8">
+          Login
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+export default LoginPage;
