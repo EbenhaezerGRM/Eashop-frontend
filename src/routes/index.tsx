@@ -1,8 +1,16 @@
 import { BrowserRouter, Route, Routes } from "react-router";
 
-import { Home, Register, Login, Search } from "../pages";
+import {
+  Home,
+  Register,
+  Login,
+  Products,
+  ProductDetail,
+  Cart,
+  Checkout,
+} from "../pages";
+import { MainLayout, PrivateRoute } from "../layouts";
 import { PAGE_ROUTE_PATH } from "../../config";
-import MainLayout from "../layouts/MainLayout";
 
 function AppRoutes() {
   return (
@@ -12,7 +20,16 @@ function AppRoutes() {
         <Route path={PAGE_ROUTE_PATH.LOGIN} element={<Login />} />
         <Route element={<MainLayout />}>
           <Route path={PAGE_ROUTE_PATH.HOME} element={<Home />} />
-          <Route path={PAGE_ROUTE_PATH.SEARCH} element={<Search />} />
+          <Route path={PAGE_ROUTE_PATH.PRODUCTS} element={<Products />} />
+          <Route
+            path={PAGE_ROUTE_PATH.PRODUCT_DETAIL}
+            element={<ProductDetail />}
+          />
+
+          <Route element={<PrivateRoute />}>
+            <Route path={PAGE_ROUTE_PATH.CART} element={<Cart />} />
+            <Route path={PAGE_ROUTE_PATH.CHECKOUT} element={<Checkout />} />
+          </Route>
         </Route>
       </Routes>
     </BrowserRouter>

@@ -1,16 +1,16 @@
 import { useState } from "react";
 import { Link } from "react-router";
 
-import { Button, InputText } from "../components/custom";
-import { INIT_FIELD, MESSAGE, MODAL_TITLE } from "../../config";
+import { INIT_FIELD, MESSAGE, MODAL_TITLE } from "../../../config";
+import { Button, InputText } from "../../components/custom";
+import { useModal } from "../../hooks/useModal";
+import { logo, lowPolyBg } from "../../assets";
+
 import {
   validateEmail,
   validateRequired,
   type FormField,
-} from "../utils/validation";
-import { useModal } from "../hooks/useModal";
-
-import { logo, lowPolyBg } from "../assets";
+} from "../../utils/validation";
 
 interface LoginForm {
   email: FormField;

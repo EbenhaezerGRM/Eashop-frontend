@@ -1,14 +1,14 @@
-import Accordion from "./Accordion/Accordion";
-import Button from "./Button/Button";
-import CheckButton from "./Button/CheckButton";
-import RadioButton from "./Button/RadioButton";
-import StepperButton from "./Button/StepperButton";
-import InputDateTime from "./Input/InputDateTime";
-import InputText from "./Input/InputText";
-import AlertModal from "./Modal/AlertModal";
-import ConfirmationModal from "./Modal/ConfirmationModal";
-import Modal from "./Modal/Modal";
-import CategoryPills from "./Pills/CategoryPills";
+import Accordion from "../custom/accordion/Accordion";
+import Button from "../custom/button/Button";
+import CheckButton from "../custom/button/CheckButton";
+import RadioButton from "../custom/button/RadioButton";
+import StepperButton from "../custom/button/StepperButton";
+import InputDateTime from "../custom/input/InputDateTime";
+import InputText from "../custom/input/InputText";
+import AlertModal from "../custom/modal/AlertModal";
+import ConfirmationModal from "../custom/modal/ConfirmationModal";
+import Modal from "../custom/modal/Modal";
+import CategoryPills from "../custom/pills/CategoryPills";
 
 export {
   Accordion,

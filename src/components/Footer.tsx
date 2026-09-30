@@ -1,6 +1,6 @@
 import { Link } from "react-router";
 
-import logo from "../assets/logo/Eashop.svg";
+import { logo } from "../assets";
 
 function Footer() {
   const currentYear = new Date().getFullYear();

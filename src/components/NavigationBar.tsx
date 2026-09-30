@@ -3,7 +3,7 @@ import { Link, useNavigate } from "react-router";
 import { Search, ShoppingCart, User, X } from "lucide-react";
 
 import { InputText } from "../components/custom";
-import logo from "../assets/logo/Eashop.svg";
+import { logo } from "../assets";
 
 function NavigationBar() {
   const navigate = useNavigate();

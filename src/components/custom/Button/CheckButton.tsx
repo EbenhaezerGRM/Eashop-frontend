@@ -1,4 +1,5 @@
 import type { InputHTMLAttributes } from "react";
+import { Check } from "lucide-react";
 
 interface CheckButtonProps extends Omit<
   InputHTMLAttributes<HTMLInputElement>,
@@ -10,6 +11,7 @@ interface CheckButtonProps extends Omit<
 function CheckButton({
   label,
   id,
+  checked,
   className = "",
   ...props
 }: CheckButtonProps) {
@@ -21,23 +23,26 @@ function CheckButton({
       <input
         id={id}
         type="checkbox"
+        checked={checked}
         className={`peer sr-only ${className}`}
         {...props}
       />
 
-      <span className="flex h-5 w-5 items-center justify-center rounded border-2 border-button bg-background transition-colors peer-checked:border-primary-text peer-checked:bg-primary-text">
-        <svg
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="white"
-          strokeWidth="3"
-          className="h-3.5 w-3.5 opacity-0 peer-checked:opacity-100"
-        >
-          <path d="M5 12.5L9.5 17L19 7.5" />
-        </svg>
+      <span
+        className={`flex h-5 w-5 shrink-0 items-center justify-center rounded border-2 transition-colors ${
+          checked
+            ? "border-primary-text bg-primary-text"
+            : "border-button bg-background"
+        }`}
+      >
+        {checked && (
+          <Check strokeWidth={3} className="h-3.5 w-3.5 text-background" />
+        )}
       </span>
 
-      <span className="text-sm font-normal text-primary-text">{label}</span>
+      {label && (
+        <span className="text-sm font-normal text-primary-text">{label}</span>
+      )}
     </label>
   );
 }

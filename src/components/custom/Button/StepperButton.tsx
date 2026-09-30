@@ -58,7 +58,6 @@ function StepperButton({
       </button>
 
       <input
-        type="number"
         value={value}
         min={min}
         max={max}

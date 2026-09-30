@@ -27,7 +27,6 @@ function InputDateTime({
   maxDate,
   ...props
 }: InputDateTimeProps) {
-  // Fungsi pembantu untuk mengatur default rentang tahun 1900 - 2100
   const getDefaultMin = () => {
     if (type === "datetime-local") return "1900-01-01T00:00";
     if (type === "date") return "1900-01-01";

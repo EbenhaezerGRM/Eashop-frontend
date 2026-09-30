@@ -1,16 +1,6 @@
-import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
 
-import { promoImage, heroImage } from "../assets";
-import { Button, CategoryPills } from "../components/custom";
-
-const categoryPills = [
-  "Fashion",
-  "Accessories",
-  "Healthcare",
-  "Electronic",
-  "Other",
-];
+import { heroImage } from "../../assets";
 
 interface Product {
   id: string;
@@ -88,59 +78,17 @@ function ProductCard({ product }: { product: Product }) {
         <p className="mt-1 text-sm font-semibold text-primary-text">
           {formatPrice(product.price)}
         </p>
-
-        <Button variant="bold" className="mt-4">
-          Add to Cart
-        </Button>
       </div>
     </div>
   );
 }
 
-function Home() {
-  const heroRef = useRef<HTMLDivElement>(null);
-  const [showQuickFilter, setShowQuickFilter] = useState(false);
-
-  useEffect(() => {
-    const heroEl = heroRef.current;
-    if (!heroEl) return;
-
-    const observer = new IntersectionObserver(
-      ([entry]) => setShowQuickFilter(!entry.isIntersecting),
-      { rootMargin: "-64px 0px 0px 0px" },
-    );
-
-    observer.observe(heroEl);
-
-    return () => observer.disconnect();
-  }, []);
-
+function Products() {
   return (
     <div className="flex min-h-screen flex-col">
-      <div
-        className={`sticky top-16 z-30 overflow-hidden border-button bg-background/95 backdrop-blur transition-[max-height] duration-300 ease-in-out ${
-          showQuickFilter ? "max-h-20 border-b" : "max-h-0 border-b-0"
-        }`}
-      >
-        <div className="mx-auto w-[calc(100%-32px)] max-w-7xl py-3">
-          <CategoryPills items={categoryPills} />
-        </div>
-      </div>
-
       <main className="flex-1">
-        <section ref={heroRef} className="relative overflow-hidden">
-          <div
-            className="h-[280px] w-full bg-fixed bg-cover bg-center sm:h-[380px] md:h-[440px]"
-            style={{ backgroundImage: `url(${promoImage})` }}
-          />
-
-          <div className="relative z-10 mx-auto -mt-8 w-[calc(100%-32px)] max-w-7xl">
-            <CategoryPills items={categoryPills} />
-          </div>
-        </section>
-
         <section className="mx-auto mt-8 w-[calc(100%-32px)] max-w-7xl">
-          <Link to="/products?promo=zepetto" className="block">
+          <Link to="/productDetail" className="block">
             <img
               src={heroImage}
               alt="Eashop"
@@ -150,14 +98,7 @@ function Home() {
         </section>
 
         <section className="mx-auto mt-12 w-[calc(100%-32px)] max-w-7xl pb-16">
-          <h2 className="text-lg font-semibold text-primary-text">
-            We have everything you need...
-          </h2>
-          <p className="mt-1 text-sm text-primary-text/60">
-            Handpicked picks across fashion, beauty, and home.
-          </p>
-
-          <div className="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {continueProducts.map((product) => (
               <ProductCard key={product.id} product={product} />
             ))}
@@ -168,4 +109,4 @@ function Home() {
   );
 }
 
-export default Home;
+export default Products;

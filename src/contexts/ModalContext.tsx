@@ -6,8 +6,7 @@ import {
   type ReactNode,
 } from "react";
 
-import { AlertModal } from "../components/custom";
-import ConfirmationModal from "../components/custom/Modal/ConfirmationModal";
+import { AlertModal, ConfirmationModal } from "../components/custom";
 
 interface AlertModalState {
   open: boolean;

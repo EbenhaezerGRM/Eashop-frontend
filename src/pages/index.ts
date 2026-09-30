@@ -1,6 +1,18 @@
-import Home from "./Home";
-import Login from "./Login";
-import Register from "./Register";
-import Search from "./searchPage/Search";
+// Authentication
+import Register from "./authentication/Register";
+import Login from "./authentication/Login";
 
-export { Home, Login, Register, Search };
+// Public
+import Home from "./home/Home";
+
+//Product
+import Products from "./product/Products";
+import ProductDetail from "./product/ProductDetail";
+
+//Cart
+import Cart from "./cart/Cart";
+
+//Checkout
+import Checkout from "./checkout/Checkout";
+
+export { Home, Login, Register, Products, ProductDetail, Cart, Checkout };

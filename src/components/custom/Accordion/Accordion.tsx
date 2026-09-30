@@ -1,38 +1,46 @@
+import { useId, useState, type ReactNode } from "react";
 import { ChevronDown } from "lucide-react";
-import { useState } from "react";
 
 interface AccordionProps {
   title: string;
-  children: React.ReactNode;
   defaultOpen?: boolean;
+  children: ReactNode;
 }
 
-function Accordion({ title, children, defaultOpen = false }: AccordionProps) {
-  const [isOpen, setIsOpen] = useState(defaultOpen);
+function Accordion({ title, defaultOpen = false, children }: AccordionProps) {
+  const [open, setOpen] = useState(defaultOpen);
+  const panelId = useId();
 
   return (
-    <div className="border-b border-button">
-      <button
-        type="button"
-        onClick={() => setIsOpen((previous) => !previous)}
-        className="flex w-full items-center justify-between py-4 text-left"
-        aria-expanded={isOpen}
+    <div className="border-b border-button/60 last:border-b-0">
+      <h2>
+        <button
+          type="button"
+          aria-expanded={open}
+          aria-controls={panelId}
+          onClick={() => setOpen((prev) => !prev)}
+          className="flex w-full items-center justify-between gap-3 py-4 text-left text-sm font-semibold text-primary-text focus-visible:outline-2 focus-visible:outline-primary-text"
+        >
+          {title}
+          <ChevronDown
+            size={18}
+            className={`shrink-0 transition-transform duration-300 motion-reduce:transition-none ${
+              open ? "rotate-180" : ""
+            }`}
+          />
+        </button>
+      </h2>
+
+      <div
+        id={panelId}
+        className={`grid transition-[grid-template-rows] duration-300 ease-out motion-reduce:transition-none ${
+          open ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
+        }`}
       >
-        <span className="text-sm font-semibold text-primary-text">{title}</span>
-
-        <ChevronDown
-          size={18}
-          className={`text-primary-text transition-transform duration-200 ${
-            isOpen ? "rotate-180" : ""
-          }`}
-        />
-      </button>
-
-      {isOpen && (
-        <div className="pb-4 text-sm font-normal text-primary-text">
-          {children}
+        <div className="overflow-hidden">
+          <div className="pb-4">{children}</div>
         </div>
-      )}
+      </div>
     </div>
   );
 }

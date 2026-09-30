@@ -5,10 +5,22 @@ export const API_ACTION = {
 };
 
 export const PAGE_ROUTE_PATH = {
-  HOME: "/",
-  LOGIN: "/login",
+  //Authentication
   REGISTER: "/register",
-  SEARCH: "/search",
+  LOGIN: "/login",
+
+  //Public
+  HOME: "/",
+
+  //Product
+  PRODUCTS: "/product",
+  PRODUCT_DETAIL: "/product/detail",
+
+  //Cart
+  CART: "/cart",
+
+  //CHECKOUT
+  CHECKOUT: "/checkout",
 };
 
 export const MESSAGE = {
