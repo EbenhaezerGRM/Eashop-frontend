@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router";
-
 import { INIT_FIELD, MESSAGE, MODAL_TITLE } from "../../../config";
+import { PAGE_ROUTE_PATH } from "../../../config";
 import { Button, InputText } from "../../components/custom";
 import { useModal } from "../../hooks/useModal";
 import { logo, lowPolyBg } from "../../assets";
@@ -40,10 +40,7 @@ function LoginPage() {
   };
 
   const validateForm = () => {
-    const newForm = {
-      ...form,
-    };
-
+    const newForm = { ...form };
     let isValid = true;
 
     newForm.email = validateEmail(newForm.email);
@@ -96,13 +93,12 @@ function LoginPage() {
           <InputText
             name="email"
             label="Email"
-            type="email"
             value={form.email.value}
             error={form.email.statusErr}
             errorMessage={form.email.message}
             onChange={handleChangeForm}
             maxLength={100}
-            autoComplete="email"
+            type="email"
             mandatory
           />
 
@@ -115,9 +111,7 @@ function LoginPage() {
               errorMessage={form.password.message}
               onChange={handleChangeForm}
               maxLength={100}
-              autoComplete="current-password"
               mandatory
-              className="pr-11"
             />
           </div>
         </div>
@@ -128,7 +122,7 @@ function LoginPage() {
           </span>
 
           <Link
-            to="/register"
+            to={PAGE_ROUTE_PATH.REGISTER}
             className="font-medium text-primary-text underline-offset-4 hover:underline"
           >
             Register

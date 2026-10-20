@@ -1,16 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
 
+import { CATEGORY } from "../../../config";
 import { Button, CategoryPills } from "../../components/custom";
 import { promoImage, heroImage } from "../../assets";
 
-const categoryPills = [
-  "Fashion",
-  "Accessories",
-  "Healthcare",
-  "Electronic",
-  "Other",
-];
+const categoryPills = CATEGORY;
 
 interface Product {
   id: string;

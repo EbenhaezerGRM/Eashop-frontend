@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { Search, ShoppingCart, User, X } from "lucide-react";
-
+import { PAGE_ROUTE_PATH } from "../../config";
 import { InputText } from "../components/custom";
 import { logo } from "../assets";
 
@@ -20,8 +20,7 @@ function NavigationBar() {
       return;
     }
 
-    // navigate(`/search=${encodeURIComponent(query)}`);
-    navigate(`/search`);
+    navigate(`${PAGE_ROUTE_PATH.PRODUCTS}?q=${encodeURIComponent(query)}`);
     setIsMobileSearchOpen(false);
   };
 
@@ -33,7 +32,7 @@ function NavigationBar() {
     <header className="sticky top-0 z-40 border-b border-button/60 bg-background/95 backdrop-blur">
       <div className="mx-auto flex h-16 w-full max-w-7xl items-center gap-6 px-4 sm:px-6 lg:px-8">
         <Link
-          to="/"
+          to={PAGE_ROUTE_PATH.HOME}
           aria-label="Eashop Home"
           className="flex shrink-0 items-center"
         >
@@ -79,7 +78,7 @@ function NavigationBar() {
           </button>
 
           <Link
-            to="/cart"
+            to={PAGE_ROUTE_PATH.CART}
             aria-label="Shopping cart"
             className="
               flex h-10 w-10 items-center justify-center
@@ -93,7 +92,7 @@ function NavigationBar() {
           </Link>
 
           <Link
-            to="/profile"
+            to={PAGE_ROUTE_PATH.PROFILE}
             aria-label="Profile"
             className="
               flex h-10 w-10 items-center justify-center

@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { Link } from "react-router";
-
 import { INIT_FIELD, MESSAGE, MODAL_TITLE } from "../../../config";
-import { Button, InputText } from "../../components/custom";
+import { PAGE_ROUTE_PATH } from "../../../config";
+import { Button, InputDateTime, InputText } from "../../components/custom";
 import { useModal } from "../../hooks/useModal";
 import { lowPolyBg } from "../../assets";
 
@@ -17,7 +17,6 @@ interface RegisterForm {
   fullName: FormField;
   dateOfBirth: FormField;
   phoneNumber: FormField;
-  address: FormField;
   email: FormField;
   password: FormField;
 }
@@ -29,13 +28,16 @@ function Register() {
     fullName: { ...INIT_FIELD.inputText },
     dateOfBirth: { ...INIT_FIELD.inputDateTime },
     phoneNumber: { ...INIT_FIELD.inputText },
-    address: { ...INIT_FIELD.inputText },
     email: { ...INIT_FIELD.inputText },
     password: { ...INIT_FIELD.inputText },
   });
 
   const handleChangeForm = (event: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = event.target;
+
+    if (name === "phoneNumber" && !/^\d*$/.test(value)) {
+      return;
+    }
 
     setForm((prev) => ({
       ...prev,
@@ -49,10 +51,7 @@ function Register() {
   };
 
   const validateForm = () => {
-    const newForm = {
-      ...form,
-    };
-
+    const newForm = { ...form };
     let isValid = true;
 
     newForm.fullName = validateRequired(newForm.fullName);
@@ -67,11 +66,6 @@ function Register() {
 
     newForm.phoneNumber = validateMinLength(newForm.phoneNumber, 10);
     if (newForm.phoneNumber.statusErr) {
-      isValid = false;
-    }
-
-    newForm.address = validateRequired(newForm.address);
-    if (newForm.address.statusErr) {
       isValid = false;
     }
 
@@ -106,9 +100,8 @@ function Register() {
 
     const payload = {
       fullName: validatedForm.fullName.value.trim(),
-      dateOfBirth: validatedForm.dateOfBirth.value,
+      dateOfBirth: validatedForm.dateOfBirth.value.trim(),
       phoneNumber: validatedForm.phoneNumber.value.trim(),
-      address: validatedForm.address.value.trim(),
       email: validatedForm.email.value.trim(),
       password: validatedForm.password.value,
     };
@@ -121,6 +114,16 @@ function Register() {
     } else {
       console.log("Register payload:", payload);
     }
+  };
+
+  const getToday = () => {
+    const now = new Date();
+
+    const year = now.getFullYear();
+    const month = String(now.getMonth() + 1).padStart(2, "0");
+    const day = String(now.getDate()).padStart(2, "0");
+
+    return `${year}-${month}-${day}`;
   };
 
   return (
@@ -152,61 +155,51 @@ function Register() {
               mandatory
             />
 
-            <InputText
+            <InputDateTime
               name="dateOfBirth"
               label="Date Of Birth"
-              type="date"
               value={form.dateOfBirth.value}
               error={form.dateOfBirth.statusErr}
               errorMessage={form.dateOfBirth.message}
               onChange={handleChangeForm}
+              maxDate={getToday()}
+              type="date"
               mandatory
             />
 
             <InputText
               name="email"
               label="Email"
-              type="email"
               value={form.email.value}
               error={form.email.statusErr}
               errorMessage={form.email.message}
               onChange={handleChangeForm}
               maxLength={100}
+              type="email"
               mandatory
             />
 
             <InputText
               name="phoneNumber"
               label="Phone Number"
-              type="tel"
               value={form.phoneNumber.value}
               error={form.phoneNumber.statusErr}
               errorMessage={form.phoneNumber.message}
               onChange={handleChangeForm}
               maxLength={20}
-              mandatory
-            />
-
-            <InputText
-              name="address"
-              label="Address"
-              value={form.address.value}
-              error={form.address.statusErr}
-              errorMessage={form.address.message}
-              onChange={handleChangeForm}
-              maxLength={200}
+              type="tel"
               mandatory
             />
 
             <InputText
               name="password"
               label="Password"
-              type="password"
               value={form.password.value}
               error={form.password.statusErr}
               errorMessage={form.password.message}
               onChange={handleChangeForm}
               maxLength={100}
+              type="password"
               mandatory
             />
           </div>
@@ -217,7 +210,7 @@ function Register() {
             </span>
 
             <Link
-              to="/login"
+              to={PAGE_ROUTE_PATH.LOGIN}
               className="font-medium text-primary-text underline-offset-4 hover:underline"
             >
               Login

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router";
 import { ShoppingBag, Store, Trash2 } from "lucide-react";
-
+import { PAGE_ROUTE_PATH } from "../../../config";
 import { Button, CheckButton, StepperButton } from "../../components/custom";
 import { shopBag } from "../../assets";
 
@@ -146,7 +146,7 @@ function Cart() {
           Looks like you haven&apos;t added anything to your cart yet.
         </p>
 
-        <Link to="/product" className="mt-6">
+        <Link to={PAGE_ROUTE_PATH.HOME} className="mt-6">
           <Button variant="bold" className="px-8">
             Start Shopping
           </Button>
@@ -260,7 +260,8 @@ function Cart() {
                               </div>
 
                               <Link
-                                to={`/products/${item.id}`}
+                                // to={`${PAGE_ROUTE_PATH.PRODUCT_DETAIL}?id=${item.id}`}
+                                to={PAGE_ROUTE_PATH.PRODUCT_DETAIL}
                                 className="shrink-0"
                               >
                                 <img
@@ -273,7 +274,8 @@ function Cart() {
                               <div className="min-w-0 flex-1">
                                 <div className="flex flex-col gap-1">
                                   <Link
-                                    to={`/products/${item.id}`}
+                                    // to={`${PAGE_ROUTE_PATH.PRODUCT_DETAIL}?id=${item.id}`}
+                                    to={PAGE_ROUTE_PATH.PRODUCT_DETAIL}
                                     className="line-clamp-2 text-sm font-semibold leading-5 text-primary-text hover:underline sm:text-base"
                                   >
                                     {item.name}
@@ -394,30 +396,6 @@ function Cart() {
               )}
             </div>
           </aside>
-        </div>
-      </div>
-
-      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-button bg-background/95 shadow-[0_-4px_20px_rgba(0,0,0,0.05)] backdrop-blur lg:hidden">
-        <div className="mx-auto flex w-full max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
-          <div className="min-w-0">
-            <p className="text-xs text-primary-text/55">
-              Total ({checkedCount} item
-              {checkedCount !== 1 ? "s" : ""})
-            </p>
-
-            <p className="truncate text-lg font-bold text-primary-text">
-              {formatPrice(total)}
-            </p>
-          </div>
-
-          <Button
-            variant="bold"
-            disabled={checkedCount === 0}
-            onClick={handleCheckout}
-            className="shrink-0 px-7"
-          >
-            Checkout
-          </Button>
         </div>
       </div>
     </div>

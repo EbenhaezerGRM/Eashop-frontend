@@ -1,6 +1,6 @@
 import { Link } from "react-router";
-
 import { logo } from "../assets";
+import { PAGE_ROUTE_PATH } from "../../config";
 
 function Footer() {
   const currentYear = new Date().getFullYear();
@@ -9,7 +9,7 @@ function Footer() {
     <footer className="bg-background">
       <div className="mx-auto w-[calc(100%-32px)] max-w-7xl py-10">
         <div className="flex flex-wrap items-center justify-between gap-6">
-          <Link to="/" className="shrink-0">
+          <Link to={PAGE_ROUTE_PATH.HOME} className="shrink-0">
             <img src={logo} alt="Eashop" className="h-13 w-auto" />
           </Link>
         </div>

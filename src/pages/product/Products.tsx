@@ -1,5 +1,5 @@
 import { Link } from "react-router";
-
+import { PAGE_ROUTE_PATH } from "../../../config";
 import { heroImage } from "../../assets";
 
 interface Product {
@@ -55,7 +55,11 @@ function formatPrice(price: number) {
 function ProductCard({ product }: { product: Product }) {
   return (
     <div className="flex flex-col overflow-hidden rounded-xl border border-button/60 bg-background">
-      <Link to={`/products/${product.id}`} className="relative block">
+      <Link
+        // to={`/products/${product.id}`}
+        to={PAGE_ROUTE_PATH.PRODUCT_DETAIL}
+        className="relative block"
+      >
         <span className="absolute right-2 top-2 rounded-md bg-background/90 px-2 py-0.5 text-[10px] font-medium text-primary-text shadow-sm">
           {product.badge}
         </span>
@@ -69,7 +73,8 @@ function ProductCard({ product }: { product: Product }) {
 
       <div className="flex flex-1 flex-col gap-1 p-4">
         <Link
-          to={`/products/${product.id}`}
+          // to={`/products/${product.id}`}
+          to={PAGE_ROUTE_PATH.PRODUCT_DETAIL}
           className="text-sm font-medium text-primary-text hover:underline"
         >
           {product.name}
@@ -88,13 +93,11 @@ function Products() {
     <div className="flex min-h-screen flex-col">
       <main className="flex-1">
         <section className="mx-auto mt-8 w-[calc(100%-32px)] max-w-7xl">
-          <Link to="/productDetail" className="block">
-            <img
-              src={heroImage}
-              alt="Eashop"
-              className="h-48 w-full rounded-2xl border border-button/60 object-cover sm:h-64 md:h-80"
-            />
-          </Link>
+          <img
+            src={heroImage}
+            alt="Eashop"
+            className="h-48 w-full rounded-2xl border border-button/60 object-cover sm:h-64 md:h-80"
+          />
         </section>
 
         <section className="mx-auto mt-12 w-[calc(100%-32px)] max-w-7xl pb-16">

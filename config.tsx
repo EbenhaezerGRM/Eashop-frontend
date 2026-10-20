@@ -21,7 +21,22 @@ export const PAGE_ROUTE_PATH = {
 
   //CHECKOUT
   CHECKOUT: "/checkout",
+
+  //Profile
+  PROFILE: "/profile",
+  ADD_PRODUCT: "/profile/add-product",
+  SHOP_PRODUCT: "/profile/shop-product",
+  SHOP_ORDER: "/profile/shop-order",
+  SHOP_VOUCHER: "/profile/shop-voucher",
 };
+
+export const CATEGORY = [
+  "Fashion",
+  "Accessories",
+  "Electronics",
+  "Healthcare",
+  "Other",
+];
 
 export const MESSAGE = {
   REQUIRED: "This field is required",

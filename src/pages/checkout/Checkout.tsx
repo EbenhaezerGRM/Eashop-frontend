@@ -1,7 +1,13 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router";
-import { ChevronRight, MapPin, Store, TicketPercent } from "lucide-react";
-
+import {
+  ArrowLeft,
+  ChevronRight,
+  MapPin,
+  Store,
+  TicketPercent,
+} from "lucide-react";
+import { PAGE_ROUTE_PATH } from "../../../config";
 import { shopBag } from "../../assets";
 
 import {
@@ -93,7 +99,7 @@ const storeVouchers: Voucher[] = [
   {
     id: "store-v1",
     storeId: "store-beauty",
-    title: "Diskon 10% Beauty Store",
+    title: "10% Discount Beauty Store",
     description: "Maks. potongan Rp50.000 • Min. belanja Rp200.000",
     type: "percent",
     value: 10,
@@ -103,7 +109,7 @@ const storeVouchers: Voucher[] = [
   {
     id: "store-v2",
     storeId: "store-beauty",
-    title: "Potongan Rp25.000",
+    title: "Rp25.000 Discount",
     description: "Min. belanja Rp300.000",
     type: "fixed",
     value: 25000,
@@ -112,7 +118,7 @@ const storeVouchers: Voucher[] = [
   {
     id: "store-v3",
     storeId: "store-fashion",
-    title: "Potongan Rp15.000 Fashion",
+    title: "Rp15.000 Discount Fashion",
     description: "Min. belanja Rp100.000",
     type: "fixed",
     value: 15000,
@@ -123,8 +129,8 @@ const storeVouchers: Voucher[] = [
 const platformVouchers: Voucher[] = [
   {
     id: "platform-v1",
-    title: "Diskon Platform 10%",
-    description: "Maks. potongan Rp50.000 • Min. belanja Rp200.000",
+    title: "10% Discount Platform",
+    description: "Max. discount Rp. 50,000 • Min. spend Rp. 200,000",
     type: "percent",
     value: 10,
     maxDiscount: 50000,
@@ -132,16 +138,16 @@ const platformVouchers: Voucher[] = [
   },
   {
     id: "platform-v2",
-    title: "Potongan Platform Rp30.000",
-    description: "Min. belanja Rp300.000",
+    title: "Rp30.000 Discount Platform",
+    description: "Min. spend Rp. 300,000",
     type: "fixed",
     value: 30000,
     minSpend: 300000,
   },
   {
     id: "platform-v3",
-    title: "Diskon Member Rp75.000",
-    description: "Min. belanja Rp1.000.000",
+    title: "Rp75.000 Discount Platform",
+    description: "Min. spend Rp. 1,000,000",
     type: "fixed",
     value: 75000,
     minSpend: 1000000,
@@ -413,13 +419,20 @@ function Checkout() {
   return (
     <div className="min-h-screen bg-background pb-10">
       <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+        <Link
+          to={PAGE_ROUTE_PATH.CART}
+          className="inline-flex items-center gap-1.5 text-sm text-primary-text/70 transition-colors hover:text-primary-text"
+        >
+          <ArrowLeft className="h-4 w-4" />
+          Back to Cart
+        </Link>
         <div className="mb-6">
           <h1 className="text-2xl font-bold text-primary-text sm:text-3xl">
             Checkout
           </h1>
 
           <p className="mt-1 text-sm text-primary-text/60">
-            Periksa kembali pesanan sebelum melakukan pembayaran.
+            Check your order before making a payment
           </p>
         </div>
 
@@ -428,7 +441,7 @@ function Checkout() {
             <section>
               <div className="flex items-center justify-between">
                 <h2 className="text-base font-semibold text-primary-text">
-                  Alamat pengiriman
+                  Address
                 </h2>
               </div>
 
@@ -457,10 +470,6 @@ function Checkout() {
                       {address.detail}
                     </p>
                   </div>
-
-                  <Button variant="outline" className="h-9 shrink-0 px-4">
-                    Ubah
-                  </Button>
                 </div>
               </div>
             </section>
@@ -468,11 +477,11 @@ function Checkout() {
             <section className="mt-8">
               <div className="flex items-center justify-between">
                 <h2 className="text-base font-semibold text-primary-text">
-                  Produk
+                  Product
                 </h2>
 
                 <span className="text-sm text-primary-text/50">
-                  {items.length} produk
+                  {items.length} Product
                 </span>
               </div>
 
@@ -518,8 +527,8 @@ function Checkout() {
 
                             <span>
                               {appliedVoucherIds.length > 0
-                                ? `${appliedVoucherIds.length} voucher dipakai`
-                                : "Pilih Voucher Toko"}
+                                ? `${appliedVoucherIds.length} Applied Voucher`
+                                : "Choose Voucher"}
                             </span>
 
                             <ChevronRight size={16} />
@@ -878,11 +887,11 @@ function Checkout() {
             fullWidth
             onClick={() => setVoucherModalOpen(false)}
           >
-            Batal
+            Cancel
           </Button>
 
           <Button variant="bold" fullWidth onClick={applyVouchers}>
-            Pakai voucher
+            Apply voucher
           </Button>
         </div>
       </Modal>

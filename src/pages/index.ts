@@ -2,7 +2,12 @@
 import Register from "./authentication/Register";
 import Login from "./authentication/Login";
 
-// Public
+//Profile
+import Profile from "./profile/Profile";
+import ShopProduct from "./profile/shop/ShopProduct";
+import AddProduct from "./profile/shop/AddProduct";
+
+// Home
 import Home from "./home/Home";
 
 //Product
@@ -15,4 +20,15 @@ import Cart from "./cart/Cart";
 //Checkout
 import Checkout from "./checkout/Checkout";
 
-export { Home, Login, Register, Products, ProductDetail, Cart, Checkout };
+export {
+  Register,
+  Login,
+  Profile,
+  ShopProduct,
+  AddProduct,
+  Home,
+  Products,
+  ProductDetail,
+  Cart,
+  Checkout,
+};

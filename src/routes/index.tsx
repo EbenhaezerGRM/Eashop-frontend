@@ -1,9 +1,12 @@
 import { BrowserRouter, Route, Routes } from "react-router";
 
 import {
-  Home,
   Register,
   Login,
+  Profile,
+  ShopProduct,
+  AddProduct,
+  Home,
   Products,
   ProductDetail,
   Cart,
@@ -27,6 +30,15 @@ function AppRoutes() {
           />
 
           <Route element={<PrivateRoute />}>
+            <Route path={PAGE_ROUTE_PATH.PROFILE} element={<Profile />} />
+            <Route
+              path={PAGE_ROUTE_PATH.SHOP_PRODUCT}
+              element={<ShopProduct />}
+            />
+            <Route
+              path={PAGE_ROUTE_PATH.ADD_PRODUCT}
+              element={<AddProduct />}
+            />
             <Route path={PAGE_ROUTE_PATH.CART} element={<Cart />} />
             <Route path={PAGE_ROUTE_PATH.CHECKOUT} element={<Checkout />} />
           </Route>
