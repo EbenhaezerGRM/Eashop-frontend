@@ -2,7 +2,6 @@ import { Navigate, Outlet, useLocation } from "react-router";
 
 function PrivateRoute() {
   const location = useLocation();
-
   const token = localStorage.getItem("accessToken");
 
   if (token) {

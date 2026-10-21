@@ -7,8 +7,8 @@ import {
   Store,
   TicketPercent,
 } from "lucide-react";
+
 import { PAGE_ROUTE_PATH } from "../../../config";
-import { shopBag } from "../../assets";
 
 import {
   Accordion,
@@ -17,6 +17,7 @@ import {
   Modal,
   RadioButton,
 } from "../../components/custom";
+import { shopBag } from "../../assets";
 
 interface CartItem {
   id: string;

@@ -8,6 +8,8 @@ interface InputTextProps extends InputHTMLAttributes<HTMLInputElement> {
 }
 
 function InputText({
+  id,
+  name,
   label,
   mandatory = false,
   error = false,
@@ -15,11 +17,14 @@ function InputText({
   className = "",
   ...props
 }: InputTextProps) {
+  // Gunakan id dari pemanggil; jika tidak ada, gunakan name
+  const inputId = id ?? name;
+
   return (
     <div className="w-full">
-      {label && (
+      {label && inputId && (
         <label
-          htmlFor={props.name}
+          htmlFor={inputId}
           className="mb-1 block text-sm font-medium text-primary-text"
         >
           {label}
@@ -30,6 +35,12 @@ function InputText({
 
       <input
         {...props}
+        id={inputId}
+        name={name}
+        aria-invalid={error || undefined}
+        aria-describedby={
+          error && errorMessage && inputId ? `${inputId}-error` : undefined
+        }
         className={`
           w-full rounded-lg border bg-background px-3 py-2
           text-sm text-primary-text outline-none transition
@@ -43,8 +54,14 @@ function InputText({
         `}
       />
 
-      {error && errorMessage && (
-        <p className="mt-1 text-sm text-red-500">{errorMessage}</p>
+      {error && errorMessage && inputId && (
+        <p
+          id={`${inputId}-error`}
+          className="mt-1 text-sm text-red-500"
+          role="alert"
+        >
+          {errorMessage}
+        </p>
       )}
     </div>
   );

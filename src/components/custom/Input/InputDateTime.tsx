@@ -21,12 +21,15 @@ function InputDateTime({
   error = false,
   errorMessage = "",
   id,
+  name,
   type = "datetime-local",
   className = "",
   minDate,
   maxDate,
   ...props
 }: InputDateTimeProps) {
+  const inputId = id ?? name;
+
   const getDefaultMin = () => {
     if (type === "datetime-local") return "1900-01-01T00:00";
     if (type === "date") return "1900-01-01";
@@ -39,11 +42,13 @@ function InputDateTime({
     return undefined;
   };
 
+  const errorId = inputId ? `${inputId}-error` : undefined;
+
   return (
     <div className="w-full">
-      {label && (
+      {label && inputId && (
         <label
-          htmlFor={id}
+          htmlFor={inputId}
           className="mb-1 block text-sm font-medium text-primary-text"
         >
           {label}
@@ -52,11 +57,15 @@ function InputDateTime({
       )}
 
       <input
-        id={id}
+        {...props}
+        id={inputId}
+        name={name}
         type={type}
         required={mandatory}
         min={minDate || getDefaultMin()}
         max={maxDate || getDefaultMax()}
+        aria-invalid={error || undefined}
+        aria-describedby={error && errorMessage ? errorId : undefined}
         className={`
           min-h-11 w-full rounded-lg border bg-background
           px-4 text-sm text-primary-text outline-none
@@ -70,11 +79,12 @@ function InputDateTime({
           disabled:bg-gray-100
           ${className}
         `}
-        {...props}
       />
 
-      {error && errorMessage && (
-        <span className="mt-1 block text-xs text-red-500">{errorMessage}</span>
+      {error && errorMessage && errorId && (
+        <p id={errorId} className="mt-1 text-sm text-red-500" role="alert">
+          {errorMessage}
+        </p>
       )}
     </div>
   );

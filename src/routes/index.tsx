@@ -1,5 +1,8 @@
 import { BrowserRouter, Route, Routes } from "react-router";
 
+import { MainLayout, PrivateRoute } from "../layouts";
+import { PAGE_ROUTE_PATH } from "../../config";
+
 import {
   Register,
   Login,
@@ -11,9 +14,8 @@ import {
   ProductDetail,
   Cart,
   Checkout,
+  PaymentSuccess,
 } from "../pages";
-import { MainLayout, PrivateRoute } from "../layouts";
-import { PAGE_ROUTE_PATH } from "../../config";
 
 function AppRoutes() {
   return (
@@ -41,6 +43,10 @@ function AppRoutes() {
             />
             <Route path={PAGE_ROUTE_PATH.CART} element={<Cart />} />
             <Route path={PAGE_ROUTE_PATH.CHECKOUT} element={<Checkout />} />
+            <Route
+              path={PAGE_ROUTE_PATH.PAYMENT_SUCCESS}
+              element={<PaymentSuccess />}
+            />
           </Route>
         </Route>
       </Routes>

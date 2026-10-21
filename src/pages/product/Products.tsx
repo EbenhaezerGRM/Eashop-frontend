@@ -1,5 +1,8 @@
 import { Link } from "react-router";
+
 import { PAGE_ROUTE_PATH } from "../../../config";
+import { formatPrice } from "../../utils/formatPrice";
+
 import { heroImage } from "../../assets";
 
 interface Product {
@@ -47,10 +50,6 @@ const continueProducts: Product[] = [
     price: 600000,
   },
 ];
-
-function formatPrice(price: number) {
-  return `Rp ${price.toLocaleString("id-ID")},00`;
-}
 
 function ProductCard({ product }: { product: Product }) {
   return (

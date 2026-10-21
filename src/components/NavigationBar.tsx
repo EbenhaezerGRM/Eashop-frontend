@@ -1,9 +1,10 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { Search, ShoppingCart, User, X } from "lucide-react";
+
 import { PAGE_ROUTE_PATH } from "../../config";
-import { InputText } from "../components/custom";
 import { logo } from "../assets";
+import { InputText } from "../components/custom";
 
 function NavigationBar() {
   const navigate = useNavigate();

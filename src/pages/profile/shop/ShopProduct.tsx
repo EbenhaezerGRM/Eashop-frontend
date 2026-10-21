@@ -1,11 +1,11 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router";
-import { ArrowLeft, PackageOpen, Trash2 } from "lucide-react";
+import { useNavigate } from "react-router";
+import { PackageOpen, Trash2 } from "lucide-react";
 
-import { Button, Modal } from "../../../components/custom";
+import { Button, ConfirmationModal } from "../../../components/custom";
 import { PAGE_ROUTE_PATH } from "../../../../config";
 
-interface Product {
+interface ShopProduct {
   id: string;
   title: string;
   image: string;
@@ -13,7 +13,7 @@ interface Product {
   stock: number;
 }
 
-const initialProducts: Product[] = [
+const initialProducts: ShopProduct[] = [
   {
     id: "pixiedust-barrier-skincare",
     title: "Pixiedust Barrier Skincare",
@@ -41,11 +41,11 @@ function formatPrice(price: number) {
   return `Rp ${price.toLocaleString("id-ID")},00`;
 }
 
-function ShopProduct() {
+function MyProducts() {
   const navigate = useNavigate();
 
-  const [products, setProducts] = useState<Product[]>(initialProducts);
-  const [deleteTarget, setDeleteTarget] = useState<Product | null>(null);
+  const [products, setProducts] = useState<ShopProduct[]>(initialProducts);
+  const [deleteTarget, setDeleteTarget] = useState<ShopProduct | null>(null);
 
   const handleConfirmDelete = () => {
     if (!deleteTarget) return;
@@ -56,14 +56,7 @@ function ShopProduct() {
 
   return (
     <div className="mx-auto w-[calc(100%-32px)] max-w-4xl py-10">
-      <Link
-        to={PAGE_ROUTE_PATH.PROFILE}
-        className="inline-flex items-center gap-1.5 text-sm text-primary-text/70 transition-colors hover:text-primary-text"
-      >
-        <ArrowLeft className="h-4 w-4" />
-        Back to Profile
-      </Link>
-      <h1 className="text-2xl font-bold text-primary-text">Shop Products</h1>
+      <h1 className="text-2xl font-bold text-primary-text">My Products</h1>
 
       {products.length === 0 ? (
         <div className="mt-6 flex flex-col items-center rounded-2xl border border-dashed border-button p-12 text-center">
@@ -122,29 +115,17 @@ function ShopProduct() {
         Add Product
       </Button>
 
-      <Modal
+      <ConfirmationModal
         open={deleteTarget !== null}
         title="Delete product?"
-        width="sm"
-        onClose={() => setDeleteTarget(null)}
-      >
-        <p className="text-sm text-primary-text/80">
-          <span className="font-semibold">{deleteTarget?.title}</span> will be
-          removed from your products. This action can&apos;t be undone.
-        </p>
-
-        <div className="mt-6 flex justify-end gap-3">
-          <Button variant="outline" onClick={() => setDeleteTarget(null)}>
-            Cancel
-          </Button>
-
-          <Button variant="bold" onClick={handleConfirmDelete}>
-            Delete
-          </Button>
-        </div>
-      </Modal>
+        message={
+          "Item will be removed from your products. This action can't be undone."
+        }
+        onConfirm={handleConfirmDelete}
+        onCancel={() => setDeleteTarget(null)}
+      />
     </div>
   );
 }
 
-export default ShopProduct;
+export default MyProducts;

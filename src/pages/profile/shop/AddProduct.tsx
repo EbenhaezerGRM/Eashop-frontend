@@ -1,9 +1,21 @@
 import { useState } from "react";
+import type { ChangeEvent } from "react";
 import { useNavigate } from "react-router";
-import { INIT_FIELD } from "../../../../config";
-import { PAGE_ROUTE_PATH } from "../../../../config";
-import { Button, InputSelect, InputText } from "../../../components/custom";
-import { validateRequired, type FormField } from "../../../utils/validation";
+
+import { INIT_FIELD, PAGE_ROUTE_PATH } from "../../../../config";
+
+import {
+  Button,
+  InputSelect,
+  InputText,
+  InputCurrency,
+} from "../../../components/custom";
+
+import {
+  validateRequired,
+  validateValue,
+  type FormField,
+} from "../../../utils/validation";
 
 interface AddProductForm {
   title: FormField;
@@ -12,6 +24,9 @@ interface AddProductForm {
   price: FormField;
   category: FormField;
 }
+
+const MIN_PRICE = 1_000;
+const MAX_PRICE = 100_000_000;
 
 const categoryOptions = [
   { label: "Fashion", value: "fashion" },
@@ -35,9 +50,13 @@ function AddProduct() {
   const [isLoading, setIsLoading] = useState(false);
 
   const handleChangeForm = (
-    event: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>,
+    event: ChangeEvent<HTMLInputElement | HTMLSelectElement>,
   ) => {
     const { name, value } = event.target;
+
+    if (name === "quantity" && !/^\d*$/.test(value)) {
+      return;
+    }
 
     setForm((prev) => ({
       ...prev,
@@ -50,49 +69,62 @@ function AddProduct() {
     }));
   };
 
+  const handlePriceChange = (value: string) => {
+    setForm((prev) => ({
+      ...prev,
+      price: {
+        ...prev.price,
+        value,
+        statusErr: false,
+        message: "",
+      },
+    }));
+  };
+
   const validateForm = () => {
     const newForm = { ...form };
     let isValid = true;
 
     newForm.title = validateRequired(newForm.title);
-    if (newForm.title.statusErr) isValid = false;
+    if (newForm.title.statusErr) {
+      isValid = false;
+    }
 
     newForm.description = validateRequired(newForm.description);
-    if (newForm.description.statusErr) isValid = false;
+    if (newForm.description.statusErr) {
+      isValid = false;
+    }
 
     newForm.quantity = validateRequired(newForm.quantity);
-
-    if (
-      !newForm.quantity.statusErr &&
-      (!Number.isInteger(Number(newForm.quantity.value)) ||
-        Number(newForm.quantity.value) < 1)
-    ) {
-      newForm.quantity = {
-        ...newForm.quantity,
-        statusErr: true,
-        message: "Quantity must be a whole number of at least 1",
-      };
+    if (!newForm.quantity.statusErr) {
+      newForm.quantity = validateValue(newForm.quantity, {
+        min: 1,
+        max: 1000,
+        type: "number",
+      });
     }
-
-    if (newForm.quantity.statusErr) isValid = false;
+    if (newForm.quantity.statusErr) {
+      isValid = false;
+    }
 
     newForm.price = validateRequired(newForm.price);
-
-    if (!newForm.price.statusErr && Number(newForm.price.value) <= 0) {
-      newForm.price = {
-        ...newForm.price,
-        statusErr: true,
-        message: "Price must be greater than 0",
-      };
+    if (!newForm.price.statusErr) {
+      newForm.price = validateValue(newForm.price, {
+        min: MIN_PRICE,
+        max: MAX_PRICE,
+        type: "price",
+      });
+    }
+    if (newForm.price.statusErr) {
+      isValid = false;
     }
 
-    if (newForm.price.statusErr) isValid = false;
-
     newForm.category = validateRequired(newForm.category);
-    if (newForm.category.statusErr) isValid = false;
+    if (newForm.category.statusErr) {
+      isValid = false;
+    }
 
     setForm(newForm);
-
     return { isValid, form: newForm };
   };
 
@@ -153,7 +185,7 @@ function AddProduct() {
           error={form.description.statusErr}
           errorMessage={form.description.message}
           onChange={handleChangeForm}
-          maxLength={500}
+          maxLength={100}
           mandatory
         />
 
@@ -164,18 +196,19 @@ function AddProduct() {
           error={form.quantity.statusErr}
           errorMessage={form.quantity.message}
           onChange={handleChangeForm}
-          min={1}
-          type="number"
+          maxLength={4}
           mandatory
         />
 
-        <InputText
+        <InputCurrency
           name="price"
           label="Price"
           value={form.price.value}
+          onValueChange={handlePriceChange}
+          min={MIN_PRICE}
+          max={MAX_PRICE}
           error={form.price.statusErr}
           errorMessage={form.price.message}
-          onChange={handleChangeForm}
           mandatory
         />
 

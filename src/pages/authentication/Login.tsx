@@ -1,7 +1,13 @@
 import { useState } from "react";
 import { Link } from "react-router";
-import { INIT_FIELD, MESSAGE, MODAL_TITLE } from "../../../config";
-import { PAGE_ROUTE_PATH } from "../../../config";
+
+import {
+  INIT_FIELD,
+  MESSAGE,
+  MODAL_TITLE,
+  PAGE_ROUTE_PATH,
+} from "../../../config";
+
 import { Button, InputText } from "../../components/custom";
 import { useModal } from "../../hooks/useModal";
 import { logo, lowPolyBg } from "../../assets";
@@ -50,11 +56,7 @@ function LoginPage() {
     if (newForm.password.statusErr) isValid = false;
 
     setForm(newForm);
-
-    return {
-      isValid,
-      form: newForm,
-    };
+    return { isValid, form: newForm };
   };
 
   const handleLogin = async () => {
@@ -97,8 +99,7 @@ function LoginPage() {
             error={form.email.statusErr}
             errorMessage={form.email.message}
             onChange={handleChangeForm}
-            maxLength={100}
-            type="email"
+            maxLength={50}
             mandatory
           />
 
@@ -110,7 +111,7 @@ function LoginPage() {
               error={form.password.statusErr}
               errorMessage={form.password.message}
               onChange={handleChangeForm}
-              maxLength={100}
+              maxLength={50}
               mandatory
             />
           </div>

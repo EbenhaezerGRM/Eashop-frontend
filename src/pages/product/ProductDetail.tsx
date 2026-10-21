@@ -1,5 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { useParams } from "react-router";
+
+import { formatPrice } from "../../utils/formatPrice";
+
 import { Button, StepperButton } from "../../components/custom";
 
 interface Product {
@@ -22,10 +25,6 @@ const mockProducts: Product[] = [
     price: 200000,
   },
 ];
-
-function formatPrice(price: number) {
-  return `Rp ${price.toLocaleString("id-ID")},00`;
-}
 
 function ProductDetail() {
   const { id } = useParams();

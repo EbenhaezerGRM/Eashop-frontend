@@ -1,14 +1,20 @@
 import { useState } from "react";
 import { Link } from "react-router";
-import { INIT_FIELD, MESSAGE, MODAL_TITLE } from "../../../config";
-import { PAGE_ROUTE_PATH } from "../../../config";
+
+import {
+  INIT_FIELD,
+  MESSAGE,
+  MODAL_TITLE,
+  PAGE_ROUTE_PATH,
+} from "../../../config";
+
 import { Button, InputDateTime, InputText } from "../../components/custom";
 import { useModal } from "../../hooks/useModal";
 import { lowPolyBg } from "../../assets";
 
 import {
   validateEmail,
-  validateMinLength,
+  validateLength,
   validateRequired,
   type FormField,
 } from "../../utils/validation";
@@ -64,7 +70,11 @@ function Register() {
       isValid = false;
     }
 
-    newForm.phoneNumber = validateMinLength(newForm.phoneNumber, 10);
+    newForm.phoneNumber = validateRequired(newForm.phoneNumber);
+    newForm.phoneNumber = validateLength(newForm.phoneNumber, {
+      min: 10,
+      max: 12,
+    });
     if (newForm.phoneNumber.statusErr) {
       isValid = false;
     }
@@ -76,7 +86,7 @@ function Register() {
 
     newForm.password = validateRequired(newForm.password);
     if (!newForm.password.statusErr) {
-      newForm.password = validateMinLength(newForm.password, 8);
+      newForm.password = validateLength(newForm.password, { min: 8 });
     }
 
     if (newForm.password.statusErr) {
@@ -84,11 +94,7 @@ function Register() {
     }
 
     setForm(newForm);
-
-    return {
-      isValid,
-      form: newForm,
-    };
+    return { isValid, form: newForm };
   };
 
   const handleRegister = async () => {
@@ -151,7 +157,7 @@ function Register() {
               error={form.fullName.statusErr}
               errorMessage={form.fullName.message}
               onChange={handleChangeForm}
-              maxLength={100}
+              maxLength={50}
               mandatory
             />
 
@@ -174,8 +180,7 @@ function Register() {
               error={form.email.statusErr}
               errorMessage={form.email.message}
               onChange={handleChangeForm}
-              maxLength={100}
-              type="email"
+              maxLength={50}
               mandatory
             />
 
@@ -186,8 +191,7 @@ function Register() {
               error={form.phoneNumber.statusErr}
               errorMessage={form.phoneNumber.message}
               onChange={handleChangeForm}
-              maxLength={20}
-              type="tel"
+              maxLength={12}
               mandatory
             />
 
@@ -198,8 +202,7 @@ function Register() {
               error={form.password.statusErr}
               errorMessage={form.password.message}
               onChange={handleChangeForm}
-              maxLength={100}
-              type="password"
+              maxLength={50}
               mandatory
             />
           </div>

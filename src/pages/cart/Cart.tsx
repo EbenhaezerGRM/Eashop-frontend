@@ -1,7 +1,10 @@
 import { useState } from "react";
 import { Link } from "react-router";
 import { ShoppingBag, Store, Trash2 } from "lucide-react";
+
 import { PAGE_ROUTE_PATH } from "../../../config";
+import { formatPrice } from "../../utils/formatPrice";
+
 import { Button, CheckButton, StepperButton } from "../../components/custom";
 import { shopBag } from "../../assets";
 
@@ -52,10 +55,6 @@ const initialCartItems: CartItem[] = [
     checked: true,
   },
 ];
-
-function formatPrice(price: number) {
-  return `Rp ${price.toLocaleString("id-ID")},00`;
-}
 
 interface StoreGroup {
   storeId: string;

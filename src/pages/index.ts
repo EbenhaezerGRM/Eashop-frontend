@@ -19,6 +19,7 @@ import Cart from "./cart/Cart";
 
 //Checkout
 import Checkout from "./checkout/Checkout";
+import PaymentSuccess from "./checkout/PaymentSuccess";
 
 export {
   Register,
@@ -31,4 +32,5 @@ export {
   ProductDetail,
   Cart,
   Checkout,
+  PaymentSuccess,
 };

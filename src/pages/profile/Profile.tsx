@@ -7,7 +7,9 @@ import {
   Store,
   Ticket,
 } from "lucide-react";
+
 import { PAGE_ROUTE_PATH } from "../../../config";
+import { formatPrice } from "../../utils/formatPrice";
 
 // type OrderStatus = "Pending" | "Shipped" | "Completed" | "Cancelled";
 
@@ -70,10 +72,6 @@ const shopMenus = [
 //   Completed: "bg-primary-text text-background",
 //   Cancelled: "border border-red-500/40 text-red-500",
 // };
-
-function formatPrice(price: number) {
-  return `Rp ${price.toLocaleString("id-ID")},00`;
-}
 
 function Profile() {
   const initial = user.name.trim().charAt(0).toUpperCase();

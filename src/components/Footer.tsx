@@ -1,6 +1,7 @@
 import { Link } from "react-router";
-import { logo } from "../assets";
+
 import { PAGE_ROUTE_PATH } from "../../config";
+import { logo } from "../assets";
 
 function Footer() {
   const currentYear = new Date().getFullYear();

@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
 
 import { CATEGORY } from "../../../config";
+import { formatPrice } from "../../utils/formatPrice";
+
 import { Button, CategoryPills } from "../../components/custom";
 import { promoImage, heroImage } from "../../assets";
 
@@ -52,10 +54,6 @@ const continueProducts: Product[] = [
     price: 600000,
   },
 ];
-
-function formatPrice(price: number) {
-  return `Rp ${price.toLocaleString("id-ID")},00`;
-}
 
 function ProductCard({ product }: { product: Product }) {
   return (
