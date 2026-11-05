@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Link } from "react-router";
+import { Link, useNavigate } from "react-router";
 import {
   ArrowLeft,
   ChevronRight,
@@ -7,9 +7,7 @@ import {
   Store,
   TicketPercent,
 } from "lucide-react";
-
 import { PAGE_ROUTE_PATH } from "../../../config";
-
 import {
   Accordion,
   Button,
@@ -244,6 +242,8 @@ const groupItemsByStore = (cartItems: CartItem[]): StoreGroup[] => {
 };
 
 function Checkout() {
+  const navigate = useNavigate();
+
   const [appliedStoreVoucherIds, setAppliedStoreVoucherIds] = useState<
     Record<string, string[]>
   >({});
@@ -398,6 +398,8 @@ function Checkout() {
       shippingFee,
       grandTotal,
     });
+
+    navigate(PAGE_ROUTE_PATH.PAYMENT_SUCCESS);
   };
 
   const currentVouchers =

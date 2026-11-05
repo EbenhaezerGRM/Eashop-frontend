@@ -1,7 +1,6 @@
 import { useState } from "react";
-import { useNavigate } from "react-router";
-import { PackageOpen, Trash2 } from "lucide-react";
-
+import { Link, useNavigate } from "react-router";
+import { ArrowLeft, PackageOpen, Trash2 } from "lucide-react";
 import { Button, ConfirmationModal } from "../../../components/custom";
 import { PAGE_ROUTE_PATH } from "../../../../config";
 
@@ -41,7 +40,7 @@ function formatPrice(price: number) {
   return `Rp ${price.toLocaleString("id-ID")},00`;
 }
 
-function MyProducts() {
+function ManageProduct() {
   const navigate = useNavigate();
 
   const [products, setProducts] = useState<ShopProduct[]>(initialProducts);
@@ -56,7 +55,14 @@ function MyProducts() {
 
   return (
     <div className="mx-auto w-[calc(100%-32px)] max-w-4xl py-10">
-      <h1 className="text-2xl font-bold text-primary-text">My Products</h1>
+      <Link
+        to={PAGE_ROUTE_PATH.PROFILE}
+        className="inline-flex items-center gap-1.5 text-sm text-primary-text/70 transition-colors hover:text-primary-text"
+      >
+        <ArrowLeft className="h-4 w-4" />
+        Back to Profile
+      </Link>
+      <h1 className="text-2xl font-bold text-primary-text">Manage Products</h1>
 
       {products.length === 0 ? (
         <div className="mt-6 flex flex-col items-center rounded-2xl border border-dashed border-button p-12 text-center">
@@ -128,4 +134,4 @@ function MyProducts() {
   );
 }
 
-export default MyProducts;
+export default ManageProduct;

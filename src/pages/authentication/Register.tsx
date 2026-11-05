@@ -1,17 +1,14 @@
 import { useState } from "react";
 import { Link } from "react-router";
-
 import {
   INIT_FIELD,
   MESSAGE,
   MODAL_TITLE,
   PAGE_ROUTE_PATH,
 } from "../../../config";
-
 import { Button, InputDateTime, InputText } from "../../components/custom";
 import { useModal } from "../../hooks/useModal";
 import { lowPolyBg } from "../../assets";
-
 import {
   validateEmail,
   validateLength,

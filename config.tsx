@@ -1,43 +1,44 @@
 import { formatPrice } from "./src/utils/formatPrice";
 
-// API
+//API
 export const API_ACTION = {
   PRODUCT: {
-    // PRODUCT_LIST: "product/product-list",
+    //PRODUCT_LIST: "product/product-list",
   },
 };
 
 // Routes
 export const PAGE_ROUTE_PATH = {
-  // Authentication
+  //Authentication
   REGISTER: "/register",
   LOGIN: "/login",
 
-  // Public
+  //Profile
+  PROFILE: "/Profile",
+  TRANSACTION_HISTORY: "/Profile/TransactionHistory",
+
+  //Profile - Product
+  MANAGE_PRODUCT: "/Profile/ManageProduct",
+  ADD_PRODUCT: "/Profile/AddProduct",
+
+  //Profile - Voucher
+  MANAGE_VOUCHER: "/Profile/ManageVoucher",
+  ADD_VOUCHER: "/Profile/AddVoucher",
+
+  //Home Public
   HOME: "/",
 
-  // Product
-  PRODUCTS: "/product",
-  PRODUCT_DETAIL: "/product/detail",
+  //Product
+  SEARCH_PRODUCT: "/Product",
+  PRODUCT_DETAIL: "/Product/Detail",
 
-  // Cart & checkout
-  CART: "/cart",
-  CHECKOUT: "/checkout",
-  PAYMENT_SUCCESS: "/payment-success",
-
-  // Profile
-  PROFILE: "/profile",
-
-  // Shop
-  ADD_PRODUCT: "/profile/add-product",
-  SHOP_PRODUCT: "/profile/shop-product",
-  SHOP_ORDER: "/profile/shop-order",
-
-  ADD_VOUCHER: "/profile/add-voucher",
-  SHOP_VOUCHER: "/profile/shop-voucher",
+  //Payment Process
+  CART: "/Cart",
+  CHECKOUT: "/Checkout",
+  PAYMENT_SUCCESS: "/PaymentSuccess",
 };
 
-// Product categories
+//Product categories
 export const CATEGORY = [
   "Fashion",
   "Accessories",
@@ -46,7 +47,7 @@ export const CATEGORY = [
   "Other",
 ];
 
-// Validation & application messages
+//Validation & application messages
 export const MESSAGE = {
   // General validation
   REQUIRED: "This field is required",
@@ -57,30 +58,30 @@ export const MESSAGE = {
   MAX_LENGTH: (maxLength: number) =>
     `Maximum length is ${maxLength} characters`,
 
-  // Numeric value validation
+  //Numeric value validation
   MIN_VALUE: (min: number) => `Minimum value is ${min}`,
   MAX_VALUE: (max: number) => `Maximum value is ${max}`,
 
-  // Price validation (Rupiah)
+  //Price validation (Rupiah)
   MIN_PRICE: (min: number) => `Minimum price is ${formatPrice(min)}`,
   MAX_PRICE: (max: number) => `Maximum price is ${formatPrice(max)}`,
 
-  // Authentication validation
+  //Authentication validation
   INVALID_EMAIL: "Please enter a valid email address",
   PASSWORD_CONFIRMATION: "Password confirmation does not match",
 
-  // Authentication responses
+  //Authentication responses
   REGISTER_FAILED: "Email is already registered",
   LOGIN_FAILED: "Invalid email or password. Please try again",
 };
 
-// Modal titles
+//Modal titles
 export const MODAL_TITLE = {
   REGISTER_FAILED: "Register Failed",
   LOGIN_FAILED: "Login Failed",
 };
 
-// Initial form field values
+//Initial form field values
 export const INIT_FIELD = {
   inputText: {
     value: "",
@@ -95,7 +96,7 @@ export const INIT_FIELD = {
   },
 };
 
-// HTTP response status codes
+//HTTP response status codes
 export const RESULT_STATUS = {
   OK: 200,
   NOT_FOUND: 404,

@@ -1,10 +1,8 @@
 import { useState } from "react";
-import { Link } from "react-router";
+import { useNavigate, Link } from "react-router";
 import { ShoppingBag, Store, Trash2 } from "lucide-react";
-
 import { PAGE_ROUTE_PATH } from "../../../config";
 import { formatPrice } from "../../utils/formatPrice";
-
 import { Button, CheckButton, StepperButton } from "../../components/custom";
 import { shopBag } from "../../assets";
 
@@ -83,6 +81,7 @@ function groupItemsByStore(items: CartItem[]): StoreGroup[] {
 }
 
 function Cart() {
+  const navigate = useNavigate();
   const [items, setItems] = useState<CartItem[]>(initialCartItems);
 
   const allChecked = items.length > 0 && items.every((item) => item.checked);
@@ -131,7 +130,7 @@ function Cart() {
   };
 
   const handleCheckout = () => {
-    console.log("Checkout:", checkedItems);
+    navigate(PAGE_ROUTE_PATH.CHECKOUT);
   };
 
   if (items.length === 0) {

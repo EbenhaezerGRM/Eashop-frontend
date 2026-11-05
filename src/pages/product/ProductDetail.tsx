@@ -1,8 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useParams } from "react-router";
-
 import { formatPrice } from "../../utils/formatPrice";
-
 import { Button, StepperButton } from "../../components/custom";
 
 interface Product {

@@ -1,5 +1,4 @@
 import { Link } from "react-router";
-
 import { PAGE_ROUTE_PATH } from "../../config";
 import { logo } from "../assets";
 

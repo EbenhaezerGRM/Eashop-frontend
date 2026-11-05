@@ -1,5 +1,4 @@
 import { AlertCircle } from "lucide-react";
-
 import { Button } from "../../custom";
 
 interface AlertModalProps {

@@ -1,5 +1,4 @@
 import { Outlet } from "react-router";
-
 import NavigationBar from "../components/NavigationBar";
 import Footer from "../components/Footer";
 // import { lowPolyBg } from "../assets";

@@ -5,7 +5,6 @@ import {
   useState,
   type ReactNode,
 } from "react";
-
 import { AlertModal, ConfirmationModal } from "../components/custom";
 
 interface AlertModalState {

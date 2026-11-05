@@ -1,8 +1,6 @@
 import { Link } from "react-router";
-
 import { PAGE_ROUTE_PATH } from "../../../config";
 import { formatPrice } from "../../utils/formatPrice";
-
 import { heroImage } from "../../assets";
 
 interface Product {
@@ -87,7 +85,7 @@ function ProductCard({ product }: { product: Product }) {
   );
 }
 
-function Products() {
+function SearchProduct() {
   return (
     <div className="flex min-h-screen flex-col">
       <main className="flex-1">
@@ -111,4 +109,4 @@ function Products() {
   );
 }
 
-export default Products;
+export default SearchProduct;

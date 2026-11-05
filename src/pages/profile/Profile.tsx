@@ -7,7 +7,6 @@ import {
   Store,
   Ticket,
 } from "lucide-react";
-
 import { PAGE_ROUTE_PATH } from "../../../config";
 import { formatPrice } from "../../utils/formatPrice";
 
@@ -49,19 +48,19 @@ const shopMenus = [
   {
     label: "Order",
     description: "Manage incoming orders",
-    path: PAGE_ROUTE_PATH.SHOP_ORDER,
+    path: PAGE_ROUTE_PATH.TRANSACTION_HISTORY,
     icon: ClipboardList,
   },
   {
     label: "Product",
     description: "Manage your products",
-    path: PAGE_ROUTE_PATH.SHOP_PRODUCT,
+    path: PAGE_ROUTE_PATH.MANAGE_PRODUCT,
     icon: Package,
   },
   {
     label: "Voucher",
     description: "Manage your vouchers",
-    path: PAGE_ROUTE_PATH.SHOP_VOUCHER,
+    path: PAGE_ROUTE_PATH.MANAGE_VOUCHER,
     icon: Ticket,
   },
 ];

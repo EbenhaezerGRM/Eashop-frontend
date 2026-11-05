@@ -1,9 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
-
 import { CATEGORY } from "../../../config";
 import { formatPrice } from "../../utils/formatPrice";
-
 import { Button, CategoryPills } from "../../components/custom";
 import { promoImage, heroImage } from "../../assets";
 

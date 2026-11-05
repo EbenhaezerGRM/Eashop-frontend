@@ -1,5 +1,4 @@
 import { BrowserRouter, Route, Routes } from "react-router";
-
 import { MainLayout, PrivateRoute } from "../layouts";
 import { PAGE_ROUTE_PATH } from "../../config";
 
@@ -7,10 +6,12 @@ import {
   Register,
   Login,
   Profile,
-  ShopProduct,
+  ManageProduct,
   AddProduct,
+  ManageVoucher,
+  AddVoucher,
   Home,
-  Products,
+  SearchProduct,
   ProductDetail,
   Cart,
   Checkout,
@@ -23,9 +24,16 @@ function AppRoutes() {
       <Routes>
         <Route path={PAGE_ROUTE_PATH.REGISTER} element={<Register />} />
         <Route path={PAGE_ROUTE_PATH.LOGIN} element={<Login />} />
+        <Route
+          path={PAGE_ROUTE_PATH.PAYMENT_SUCCESS}
+          element={<PaymentSuccess />}
+        />
         <Route element={<MainLayout />}>
           <Route path={PAGE_ROUTE_PATH.HOME} element={<Home />} />
-          <Route path={PAGE_ROUTE_PATH.PRODUCTS} element={<Products />} />
+          <Route
+            path={PAGE_ROUTE_PATH.SEARCH_PRODUCT}
+            element={<SearchProduct />}
+          />
           <Route
             path={PAGE_ROUTE_PATH.PRODUCT_DETAIL}
             element={<ProductDetail />}
@@ -34,19 +42,23 @@ function AppRoutes() {
           <Route element={<PrivateRoute />}>
             <Route path={PAGE_ROUTE_PATH.PROFILE} element={<Profile />} />
             <Route
-              path={PAGE_ROUTE_PATH.SHOP_PRODUCT}
-              element={<ShopProduct />}
+              path={PAGE_ROUTE_PATH.MANAGE_PRODUCT}
+              element={<ManageProduct />}
             />
             <Route
               path={PAGE_ROUTE_PATH.ADD_PRODUCT}
               element={<AddProduct />}
             />
+            <Route
+              path={PAGE_ROUTE_PATH.MANAGE_VOUCHER}
+              element={<ManageVoucher />}
+            />
+            <Route
+              path={PAGE_ROUTE_PATH.ADD_VOUCHER}
+              element={<AddVoucher />}
+            />
             <Route path={PAGE_ROUTE_PATH.CART} element={<Cart />} />
             <Route path={PAGE_ROUTE_PATH.CHECKOUT} element={<Checkout />} />
-            <Route
-              path={PAGE_ROUTE_PATH.PAYMENT_SUCCESS}
-              element={<PaymentSuccess />}
-            />
           </Route>
         </Route>
       </Routes>

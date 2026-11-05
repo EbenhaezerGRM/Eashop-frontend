@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { Search, ShoppingCart, User, X } from "lucide-react";
-
 import { PAGE_ROUTE_PATH } from "../../config";
 import { logo } from "../assets";
 import { InputText } from "../components/custom";
@@ -21,7 +20,9 @@ function NavigationBar() {
       return;
     }
 
-    navigate(`${PAGE_ROUTE_PATH.PRODUCTS}?q=${encodeURIComponent(query)}`);
+    navigate(
+      `${PAGE_ROUTE_PATH.SEARCH_PRODUCT}?q=${encodeURIComponent(query)}`,
+    );
     setIsMobileSearchOpen(false);
   };
 

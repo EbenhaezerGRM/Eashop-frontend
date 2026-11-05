@@ -1,16 +1,13 @@
 import { useState } from "react";
 import type { ChangeEvent } from "react";
 import { useNavigate } from "react-router";
-
 import { INIT_FIELD, PAGE_ROUTE_PATH } from "../../../../config";
-
 import {
   Button,
   InputSelect,
   InputText,
   InputCurrency,
 } from "../../../components/custom";
-
 import {
   validateRequired,
   validateValue,
@@ -148,7 +145,7 @@ function AddProduct() {
 
       console.log("Add product payload:", payload);
 
-      navigate(PAGE_ROUTE_PATH.SHOP_PRODUCT);
+      navigate(PAGE_ROUTE_PATH.MANAGE_PRODUCT);
     } catch (error) {
       console.error("Add product failed:", error);
     } finally {
@@ -157,14 +154,12 @@ function AddProduct() {
   };
 
   const onClickCancel = () => {
-    navigate(PAGE_ROUTE_PATH.SHOP_PRODUCT);
+    navigate(PAGE_ROUTE_PATH.MANAGE_PRODUCT);
   };
 
   return (
     <div className="mx-auto w-[calc(100%-32px)] max-w-xl py-10">
-      <h1 className="mt-4 text-2xl font-bold text-primary-text">
-        Add New Product
-      </h1>
+      <h1 className="mt-4 text-2xl font-bold text-primary-text">Add Product</h1>
 
       <div className="mt-6 space-y-5">
         <InputText

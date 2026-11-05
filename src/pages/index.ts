@@ -4,20 +4,24 @@ import Login from "./authentication/Login";
 
 //Profile
 import Profile from "./profile/Profile";
-import ShopProduct from "./profile/shop/ShopProduct";
-import AddProduct from "./profile/shop/AddProduct";
 
-// Home
+//Profile - Product
+import ManageProduct from "./profile/product/ManageProduct";
+import AddProduct from "./profile/product/AddProduct";
+
+//Profile - Voucher
+import ManageVoucher from "./profile/voucher/ManageVoucher";
+import AddVoucher from "./profile/voucher/AddVoucher";
+
+// Home Public
 import Home from "./home/Home";
 
 //Product
-import Products from "./product/Products";
+import SearchProduct from "./product/SearchProduct";
 import ProductDetail from "./product/ProductDetail";
 
-//Cart
+//Payment Process
 import Cart from "./cart/Cart";
-
-//Checkout
 import Checkout from "./checkout/Checkout";
 import PaymentSuccess from "./checkout/PaymentSuccess";
 
@@ -25,10 +29,12 @@ export {
   Register,
   Login,
   Profile,
-  ShopProduct,
+  ManageProduct,
   AddProduct,
+  ManageVoucher,
+  AddVoucher,
   Home,
-  Products,
+  SearchProduct,
   ProductDetail,
   Cart,
   Checkout,
