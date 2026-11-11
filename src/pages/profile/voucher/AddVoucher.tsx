@@ -1,8 +1,18 @@
 import { useState } from "react";
+import type { ChangeEvent } from "react";
 import { useNavigate } from "react-router";
-import { Button, InputSelect, InputText } from "../../../components/custom";
 import { INIT_FIELD, PAGE_ROUTE_PATH } from "../../../../config";
-import { validateRequired, type FormField } from "../../../utils/validation";
+import {
+  Button,
+  InputSelect,
+  InputText,
+  InputCurrency,
+} from "../../../components/custom";
+import {
+  validateRequired,
+  validateValue,
+  type FormField,
+} from "../../../utils/validation";
 
 type VoucherType = "fixed" | "percent";
 
@@ -19,6 +29,12 @@ interface AddVoucherForm {
   code: FormField;
 }
 
+const MIN_AMOUNT = 1_000;
+const MAX_AMOUNT = 100_000_000;
+const MAX_VOUCHER_AMOUNT = 10_000;
+
+const NUMERIC_FIELDS = ["discountPercent", "voucherAmount"];
+
 const voucherTypeOptions = [
   { label: "Discount Amount (Rp)", value: "fixed" },
   { label: "Discount Percentage (%)", value: "percent" },
@@ -30,45 +46,6 @@ function getTodayString() {
   const day = String(now.getDate()).padStart(2, "0");
 
   return `${now.getFullYear()}-${month}-${day}`;
-}
-
-function setError(field: FormField, message: string): FormField {
-  return { ...field, statusErr: true, message };
-}
-
-function validateNumber(
-  field: FormField,
-  options: { min: number; max?: number; integer?: boolean; label: string },
-): FormField {
-  const required = validateRequired(field);
-
-  if (required.statusErr) return required;
-
-  const value = Number(field.value);
-
-  if (Number.isNaN(value)) {
-    return setError(field, `${options.label} must be a number`);
-  }
-
-  if (options.integer && !Number.isInteger(value)) {
-    return setError(field, `${options.label} must be a whole number`);
-  }
-
-  if (value < options.min) {
-    return setError(
-      field,
-      `${options.label} must be at least ${options.min.toLocaleString("id-ID")}`,
-    );
-  }
-
-  if (options.max !== undefined && value > options.max) {
-    return setError(
-      field,
-      `${options.label} can't be more than ${options.max.toLocaleString("id-ID")}`,
-    );
-  }
-
-  return field;
 }
 
 function AddVoucher() {
@@ -92,19 +69,36 @@ function AddVoucher() {
   const voucherType = form.type.value as VoucherType | "";
 
   const handleChangeForm = (
-    event: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>,
+    event: ChangeEvent<HTMLInputElement | HTMLSelectElement>,
   ) => {
-    const { name } = event.target;
-    let { value } = event.target;
+    const { name, value } = event.target;
 
-    if (name === "code") {
-      value = value.toUpperCase().replace(/\s/g, "");
+    if (NUMERIC_FIELDS.includes(name) && !/^\d*$/.test(value)) {
+      return;
     }
+
+    const nextValue =
+      name === "code" ? value.toUpperCase().replace(/\s/g, "") : value;
 
     setForm((prev) => ({
       ...prev,
       [name]: {
         ...prev[name as keyof AddVoucherForm],
+        value: nextValue,
+        statusErr: false,
+        message: "",
+      },
+    }));
+  };
+
+  const handleCurrencyChange = (
+    name: "minPayment" | "discountAmount" | "maxDiscount",
+    value: string,
+  ) => {
+    setForm((prev) => ({
+      ...prev,
+      [name]: {
+        ...prev[name],
         value,
         statusErr: false,
         message: "",
@@ -114,115 +108,146 @@ function AddVoucher() {
 
   const validateForm = () => {
     const newForm = { ...form };
+    let isValid = true;
 
-    // Voucher name & type
     newForm.name = validateRequired(newForm.name);
-    newForm.type = validateRequired(newForm.type);
+    if (newForm.name.statusErr) {
+      isValid = false;
+    }
 
-    // Common fields below only matter once a type is chosen.
+    newForm.type = validateRequired(newForm.type);
+    if (newForm.type.statusErr) {
+      isValid = false;
+    }
+
+    // The other fields only show up once a voucher type is chosen.
     if (!newForm.type.statusErr) {
-      newForm.minPayment = validateNumber(newForm.minPayment, {
-        min: 0,
-        label: "Minimum payment",
-      });
+      newForm.minPayment = validateRequired(newForm.minPayment);
+      if (!newForm.minPayment.statusErr) {
+        newForm.minPayment = validateValue(newForm.minPayment, {
+          min: MIN_AMOUNT,
+          max: MAX_AMOUNT,
+          type: "price",
+        });
+      }
+      if (newForm.minPayment.statusErr) {
+        isValid = false;
+      }
 
       if (voucherType === "fixed") {
-        newForm.discountAmount = validateNumber(newForm.discountAmount, {
-          min: 1,
-          label: "Discount amount",
-        });
+        newForm.discountAmount = validateRequired(newForm.discountAmount);
+        if (!newForm.discountAmount.statusErr) {
+          newForm.discountAmount = validateValue(newForm.discountAmount, {
+            min: MIN_AMOUNT,
+            max: MAX_AMOUNT,
+            type: "price",
+          });
+        }
 
         if (
           !newForm.discountAmount.statusErr &&
           !newForm.minPayment.statusErr &&
-          Number(newForm.minPayment.value) > 0 &&
           Number(newForm.discountAmount.value) >
             Number(newForm.minPayment.value)
         ) {
-          newForm.discountAmount = setError(
-            newForm.discountAmount,
-            "Discount amount can't be more than the minimum payment",
-          );
+          newForm.discountAmount = {
+            ...newForm.discountAmount,
+            statusErr: true,
+            message: "Discount amount can't be more than the minimum payment",
+          };
+        }
+
+        if (newForm.discountAmount.statusErr) {
+          isValid = false;
         }
       }
 
       if (voucherType === "percent") {
-        newForm.discountPercent = validateNumber(newForm.discountPercent, {
-          min: 1,
-          max: 100,
-          integer: true,
-          label: "Discount percent",
-        });
+        newForm.discountPercent = validateRequired(newForm.discountPercent);
+        if (!newForm.discountPercent.statusErr) {
+          newForm.discountPercent = validateValue(newForm.discountPercent, {
+            min: 1,
+            max: 100,
+            type: "number",
+          });
+        }
+        if (newForm.discountPercent.statusErr) {
+          isValid = false;
+        }
 
-        newForm.maxDiscount = validateNumber(newForm.maxDiscount, {
-          min: 1,
-          label: "Maximum discount",
-        });
+        newForm.maxDiscount = validateRequired(newForm.maxDiscount);
+        if (!newForm.maxDiscount.statusErr) {
+          newForm.maxDiscount = validateValue(newForm.maxDiscount, {
+            min: MIN_AMOUNT,
+            max: MAX_AMOUNT,
+            type: "price",
+          });
+        }
+        if (newForm.maxDiscount.statusErr) {
+          isValid = false;
+        }
       }
 
-      newForm.voucherAmount = validateNumber(newForm.voucherAmount, {
-        min: 1,
-        integer: true,
-        label: "Voucher amount",
-      });
+      newForm.voucherAmount = validateRequired(newForm.voucherAmount);
+      if (!newForm.voucherAmount.statusErr) {
+        newForm.voucherAmount = validateValue(newForm.voucherAmount, {
+          min: 1,
+          max: MAX_VOUCHER_AMOUNT,
+          type: "number",
+        });
+      }
+      if (newForm.voucherAmount.statusErr) {
+        isValid = false;
+      }
 
-      // Dates
       newForm.startDate = validateRequired(newForm.startDate);
-      newForm.endDate = validateRequired(newForm.endDate);
-
       if (
         !newForm.startDate.statusErr &&
         newForm.startDate.value < getTodayString()
       ) {
-        newForm.startDate = setError(
-          newForm.startDate,
-          "Start date can't be in the past",
-        );
+        newForm.startDate = {
+          ...newForm.startDate,
+          statusErr: true,
+          message: "Start date can't be in the past",
+        };
+      }
+      if (newForm.startDate.statusErr) {
+        isValid = false;
       }
 
+      newForm.endDate = validateRequired(newForm.endDate);
       if (
         !newForm.endDate.statusErr &&
         !newForm.startDate.statusErr &&
         newForm.endDate.value < newForm.startDate.value
       ) {
-        newForm.endDate = setError(
-          newForm.endDate,
-          "End date can't be before the start date",
-        );
+        newForm.endDate = {
+          ...newForm.endDate,
+          statusErr: true,
+          message: "End date can't be before the start date",
+        };
+      }
+      if (newForm.endDate.statusErr) {
+        isValid = false;
       }
 
-      // Code
       newForm.code = validateRequired(newForm.code);
-
       if (
         !newForm.code.statusErr &&
         !/^[A-Z0-9]{4,20}$/.test(newForm.code.value)
       ) {
-        newForm.code = setError(
-          newForm.code,
-          "Code must be 4-20 characters (letters and numbers only)",
-        );
+        newForm.code = {
+          ...newForm.code,
+          statusErr: true,
+          message: "Code must be 4-20 characters (letters and numbers only)",
+        };
+      }
+      if (newForm.code.statusErr) {
+        isValid = false;
       }
     }
 
     setForm(newForm);
-
-    const visibleFields: (keyof AddVoucherForm)[] = ["name", "type"];
-
-    if (!newForm.type.statusErr) {
-      visibleFields.push("minPayment");
-
-      if (voucherType === "fixed") visibleFields.push("discountAmount");
-
-      if (voucherType === "percent") {
-        visibleFields.push("discountPercent", "maxDiscount");
-      }
-
-      visibleFields.push("voucherAmount", "startDate", "endDate", "code");
-    }
-
-    const isValid = visibleFields.every((key) => !newForm[key].statusErr);
-
     return { isValid, form: newForm };
   };
 
@@ -265,7 +290,7 @@ function AddVoucher() {
       // API Add Voucher akan ditambahkan di sini.
       // Pastikan backend juga mengecek kode voucher harus unik.
 
-      navigate("/shop/vouchers");
+      navigate(PAGE_ROUTE_PATH.MANAGE_VOUCHER);
     } catch (error) {
       console.error("Add voucher failed:", error);
     } finally {
@@ -307,28 +332,32 @@ function AddVoucher() {
 
         {voucherType && (
           <>
-            <InputText
+            <InputCurrency
               name="minPayment"
-              label="Minimum Payment (Rp)"
-              type="number"
-              min={0}
+              label="Minimum Payment"
               value={form.minPayment.value}
+              onValueChange={(value) =>
+                handleCurrencyChange("minPayment", value)
+              }
+              min={MIN_AMOUNT}
+              max={MAX_AMOUNT}
               error={form.minPayment.statusErr}
               errorMessage={form.minPayment.message}
-              onChange={handleChangeForm}
               mandatory
             />
 
             {voucherType === "fixed" && (
-              <InputText
+              <InputCurrency
                 name="discountAmount"
-                label="Discount Amount (Rp)"
-                type="number"
-                min={1}
+                label="Discount Amount"
                 value={form.discountAmount.value}
+                onValueChange={(value) =>
+                  handleCurrencyChange("discountAmount", value)
+                }
+                min={MIN_AMOUNT}
+                max={MAX_AMOUNT}
                 error={form.discountAmount.statusErr}
                 errorMessage={form.discountAmount.message}
-                onChange={handleChangeForm}
                 mandatory
               />
             )}
@@ -338,25 +367,25 @@ function AddVoucher() {
                 <InputText
                   name="discountPercent"
                   label="Discount Percent (%)"
-                  type="number"
-                  min={1}
-                  max={100}
                   value={form.discountPercent.value}
                   error={form.discountPercent.statusErr}
                   errorMessage={form.discountPercent.message}
                   onChange={handleChangeForm}
+                  maxLength={3}
                   mandatory
                 />
 
-                <InputText
+                <InputCurrency
                   name="maxDiscount"
-                  label="Maximum Discount (Rp)"
-                  type="number"
-                  min={1}
+                  label="Maximum Discount"
                   value={form.maxDiscount.value}
+                  onValueChange={(value) =>
+                    handleCurrencyChange("maxDiscount", value)
+                  }
+                  min={MIN_AMOUNT}
+                  max={MAX_AMOUNT}
                   error={form.maxDiscount.statusErr}
                   errorMessage={form.maxDiscount.message}
-                  onChange={handleChangeForm}
                   mandatory
                 />
               </>
@@ -365,12 +394,11 @@ function AddVoucher() {
             <InputText
               name="voucherAmount"
               label="Voucher Amount"
-              type="number"
-              min={1}
               value={form.voucherAmount.value}
               error={form.voucherAmount.statusErr}
               errorMessage={form.voucherAmount.message}
               onChange={handleChangeForm}
+              maxLength={5}
               mandatory
             />
 

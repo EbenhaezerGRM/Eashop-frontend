@@ -1,5 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
+import {
+  ArrowRight,
+  RotateCcw,
+  ShieldCheck,
+  ShoppingCart,
+  Sparkles,
+  Truck,
+} from "lucide-react";
 import { CATEGORY } from "../../../config";
 import { formatPrice } from "../../utils/formatPrice";
 import { Button, CategoryPills } from "../../components/custom";
@@ -53,22 +61,91 @@ const continueProducts: Product[] = [
   },
 ];
 
+// Placeholder copy, adjust to match Eashop's real policies.
+const benefits = [
+  {
+    icon: Truck,
+    title: "Fast Delivery",
+    description: "Sent straight to your door",
+  },
+  {
+    icon: ShieldCheck,
+    title: "Secure Payment",
+    description: "Safe and trusted checkout",
+  },
+  {
+    icon: Sparkles,
+    title: "Curated Quality",
+    description: "Picked from trusted shops",
+  },
+  {
+    icon: RotateCcw,
+    title: "Easy Returns",
+    description: "Help when you need it",
+  },
+];
+
+interface SectionHeaderProps {
+  eyebrow: string;
+  title: string;
+  subtitle?: string;
+  actionLabel?: string;
+  actionTo?: string;
+}
+
+function SectionHeader({
+  eyebrow,
+  title,
+  subtitle,
+  actionLabel,
+  actionTo,
+}: SectionHeaderProps) {
+  return (
+    <div className="flex items-end justify-between gap-4">
+      <div>
+        <p className="text-xs font-semibold uppercase tracking-widest text-primary-text/50">
+          {eyebrow}
+        </p>
+
+        <h2 className="mt-1 text-2xl font-bold text-primary-text">{title}</h2>
+
+        {subtitle && (
+          <p className="mt-1 text-sm text-primary-text/60">{subtitle}</p>
+        )}
+      </div>
+
+      {actionLabel && actionTo && (
+        <Link
+          to={actionTo}
+          className="group flex shrink-0 items-center gap-1 text-sm font-medium text-primary-text"
+        >
+          <span className="group-hover:underline">{actionLabel}</span>
+          <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+        </Link>
+      )}
+    </div>
+  );
+}
+
 function ProductCard({ product }: { product: Product }) {
   return (
-    <div className="flex flex-col overflow-hidden rounded-xl border border-button/60 bg-background">
-      <Link to={`/products/${product.id}`} className="relative block">
-        <span className="absolute right-2 top-2 rounded-md bg-background/90 px-2 py-0.5 text-[10px] font-medium text-primary-text shadow-sm">
+    <div className="group flex flex-col overflow-hidden rounded-2xl border border-button/60 bg-background transition-all duration-300 hover:-translate-y-1 hover:shadow-lg">
+      <Link
+        to={`/products/${product.id}`}
+        className="relative block overflow-hidden bg-accent"
+      >
+        <span className="absolute right-3 top-3 z-10 rounded-md bg-background/90 px-2.5 py-1 text-[10px] font-medium text-primary-text shadow-sm backdrop-blur">
           {product.badge}
         </span>
 
         <img
           src={product.image}
           alt={product.name}
-          className="h-40 w-full object-cover sm:h-48"
+          className="h-44 w-full object-cover transition-transform duration-500 group-hover:scale-105 sm:h-52"
         />
       </Link>
 
-      <div className="flex flex-1 flex-col gap-1 p-4">
+      <div className="flex flex-1 flex-col p-4">
         <Link
           to={`/products/${product.id}`}
           className="text-sm font-medium text-primary-text hover:underline"
@@ -76,13 +153,16 @@ function ProductCard({ product }: { product: Product }) {
           {product.name}
         </Link>
 
-        <p className="mt-1 text-sm font-semibold text-primary-text">
-          {formatPrice(product.price)}
-        </p>
+        <div className="mt-auto pt-3">
+          <p className="text-base font-bold text-primary-text">
+            {formatPrice(product.price)}
+          </p>
 
-        <Button variant="bold" className="mt-4">
-          Add to Cart
-        </Button>
+          <Button variant="bold" fullWidth className="mt-3 gap-2">
+            <ShoppingCart className="h-4 w-4" />
+            Add to Cart
+          </Button>
+        </div>
       </div>
     </div>
   );
@@ -119,34 +199,70 @@ function Home() {
       </div>
 
       <main className="flex-1">
+        {/* Hero */}
         <section ref={heroRef} className="relative overflow-hidden">
           <div
             className="h-[280px] w-full bg-fixed bg-cover bg-center sm:h-[380px] md:h-[440px]"
             style={{ backgroundImage: `url(${promoImage})` }}
           />
 
+          {/* Soft fade so the image blends into the page below */}
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-background to-transparent" />
+
           <div className="relative z-10 mx-auto -mt-8 w-[calc(100%-32px)] max-w-7xl">
             <CategoryPills items={categoryPills} />
           </div>
         </section>
 
+        {/* Promo banner */}
         <section className="mx-auto mt-8 w-[calc(100%-32px)] max-w-7xl">
-          <Link to="/products?promo=zepetto" className="block">
+          <Link
+            to="/products?promo=zepetto"
+            className="group block overflow-hidden rounded-2xl border border-button/60 shadow-sm transition-shadow duration-300 hover:shadow-lg"
+          >
             <img
               src={heroImage}
               alt="Eashop"
-              className="h-48 w-full rounded-2xl border border-button/60 object-cover sm:h-64 md:h-80"
+              className="h-48 w-full object-cover transition-transform duration-500 group-hover:scale-[1.02] sm:h-64 md:h-80"
             />
           </Link>
         </section>
 
-        <section className="mx-auto mt-12 w-[calc(100%-32px)] max-w-7xl pb-16">
-          <h2 className="text-lg font-semibold text-primary-text">
-            We have everything you need...
-          </h2>
-          <p className="mt-1 text-sm text-primary-text/60">
-            Handpicked picks across fashion, beauty, and home.
-          </p>
+        {/* Benefits */}
+        <section className="mx-auto mt-10 w-[calc(100%-32px)] max-w-7xl">
+          <div className="grid grid-cols-2 gap-4 rounded-2xl bg-accent p-5 lg:grid-cols-4">
+            {benefits.map((benefit) => {
+              const Icon = benefit.icon;
+
+              return (
+                <div key={benefit.title} className="flex items-center gap-3">
+                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-background text-primary-text shadow-sm">
+                    <Icon className="h-5 w-5" />
+                  </span>
+
+                  <div className="min-w-0">
+                    <p className="text-sm font-semibold text-primary-text">
+                      {benefit.title}
+                    </p>
+                    <p className="text-xs text-primary-text/60">
+                      {benefit.description}
+                    </p>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+
+        {/* Products */}
+        <section className="mx-auto mt-14 w-[calc(100%-32px)] max-w-7xl pb-16">
+          <SectionHeader
+            eyebrow="Featured"
+            title="We have everything you need..."
+            subtitle="Handpicked picks across fashion, beauty, and home."
+            actionLabel="View all"
+            actionTo="/product"
+          />
 
           <div className="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {continueProducts.map((product) => (

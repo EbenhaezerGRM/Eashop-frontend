@@ -48,7 +48,7 @@ const shopMenus = [
   {
     label: "Order",
     description: "Manage incoming orders",
-    path: PAGE_ROUTE_PATH.TRANSACTION_HISTORY,
+    path: PAGE_ROUTE_PATH.INCOMING_ORDER_HISTORY,
     icon: ClipboardList,
   },
   {
@@ -143,7 +143,7 @@ function Profile() {
         ) : (
           <div className="mt-4 flex flex-col gap-4">
             {orders.map((order) => (
-              <div className="flex flex-col gap-3 rounded-2xl border border-button/60 bg-background p-4 transition-colors hover:bg-button-hover/60">
+              <div className="flex flex-col gap-3 rounded-2xl border border-button/60 bg-background p-4 transition-colors">
                 <div className="flex items-center justify-between gap-3">
                   <div className="flex flex-col">
                     <span className="text-sm font-semibold text-primary-text">

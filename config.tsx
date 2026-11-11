@@ -15,7 +15,7 @@ export const PAGE_ROUTE_PATH = {
 
   //Profile
   PROFILE: "/Profile",
-  TRANSACTION_HISTORY: "/Profile/TransactionHistory",
+  INCOMING_ORDER_HISTORY: "/Profile/IncomingOrderHistory",
 
   //Profile - Product
   MANAGE_PRODUCT: "/Profile/ManageProduct",

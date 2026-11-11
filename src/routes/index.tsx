@@ -6,6 +6,7 @@ import {
   Register,
   Login,
   Profile,
+  IncomingOrderHistory,
   ManageProduct,
   AddProduct,
   ManageVoucher,
@@ -41,6 +42,10 @@ function AppRoutes() {
 
           <Route element={<PrivateRoute />}>
             <Route path={PAGE_ROUTE_PATH.PROFILE} element={<Profile />} />
+            <Route
+              path={PAGE_ROUTE_PATH.INCOMING_ORDER_HISTORY}
+              element={<IncomingOrderHistory />}
+            />
             <Route
               path={PAGE_ROUTE_PATH.MANAGE_PRODUCT}
               element={<ManageProduct />}

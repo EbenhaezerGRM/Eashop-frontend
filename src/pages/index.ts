@@ -5,6 +5,9 @@ import Login from "./authentication/Login";
 //Profile
 import Profile from "./profile/Profile";
 
+//Profile - Order
+import IncomingOrderHistory from "./profile/orderHistory/IncomingOrderHistory";
+
 //Profile - Product
 import ManageProduct from "./profile/product/ManageProduct";
 import AddProduct from "./profile/product/AddProduct";
@@ -29,6 +32,7 @@ export {
   Register,
   Login,
   Profile,
+  IncomingOrderHistory,
   ManageProduct,
   AddProduct,
   ManageVoucher,
