@@ -1,41 +1,66 @@
 import { useEffect, useRef, useState } from "react";
 import { useParams } from "react-router";
+
+import { API_ACTION } from "../../../config";
 import { formatPrice } from "../../utils/formatPrice";
 import { Button, StepperButton } from "../../components/custom";
+import { useApi } from "../../api/useApi";
 
 interface Product {
-  id: string;
+  id: number;
   name: string;
-  image: string;
   description: string;
+  category: string;
   stock: number;
   price: number;
+  sellerId: number | null;
 }
-
-const mockProducts: Product[] = [
-  {
-    id: "pixiedust-barrier-skincare",
-    name: "Pixiedust Barrier Skincare",
-    image: "/images/products/pixiedust-barrier-skincare.jpg",
-    description:
-      "PixieDust Skin Barrier is a lightweight yet deeply nourishing skincare formula designed to help strengthen and protect your skin's natural barrier. Infused with hydrating and soothing ingredients, it helps reduce dryness, calm sensitive skin, and lock in long-lasting moisture for a healthier-looking complexion. Its fast-absorbing, non-sticky texture makes it perfect for daily use, leaving your skin feeling soft, balanced, and refreshed throughout the day. Suitable for dry, sensitive, and easily irritated skin, PixieDust Skin Barrier supports your skin's recovery while enhancing its natural glow.",
-    stock: 12,
-    price: 200000,
-  },
-];
 
 function ProductDetail() {
   const { id } = useParams();
 
-  const product =
-    mockProducts.find((item) => item.id === id) ?? mockProducts[0];
+  const { request } = useApi();
 
+  const [product, setProduct] = useState<Product | null>(null);
   const [quantity, setQuantity] = useState(1);
 
   const descriptionRef = useRef<HTMLParagraphElement>(null);
   const [isExpanded, setIsExpanded] = useState(false);
   const [isClamped, setIsClamped] = useState(false);
 
+  // Retrieve product detail
+  useEffect(() => {
+    let isActive = true;
+
+    const retrieveProductDetail = async () => {
+      if (!id) return;
+
+      const response = await request({
+        method: "GET",
+        endpoint: `${API_ACTION.PRODUCT.SEARCH_PRODUCT}?query=${encodeURIComponent(id)}`,
+        payload: {},
+      });
+
+      if (!isActive) return;
+
+      if (response) {
+        const productData = Array.isArray(response.data)
+          ? response.data[0]
+          : response.data;
+
+        setProduct(productData || null);
+        setQuantity(1);
+      }
+    };
+
+    retrieveProductDetail();
+
+    return () => {
+      isActive = false;
+    };
+  }, [id, request]);
+
+  // Check description clamp
   useEffect(() => {
     const checkClamped = () => {
       const el = descriptionRef.current;
@@ -45,17 +70,29 @@ function ProductDetail() {
     };
 
     checkClamped();
+
     window.addEventListener("resize", checkClamped);
 
-    return () => window.removeEventListener("resize", checkClamped);
-  }, [product.description]);
+    return () => {
+      window.removeEventListener("resize", checkClamped);
+    };
+  }, [product?.description, isExpanded]);
+
+  // Product not found
+  if (!product) {
+    return (
+      <div className="mx-auto flex min-h-[50vh] w-[calc(100%-32px)] max-w-6xl items-center justify-center py-10">
+        <p className="text-sm text-primary-text/60">Product not found.</p>
+      </div>
+    );
+  }
 
   return (
     <div className="mx-auto w-[calc(100%-32px)] max-w-6xl py-10">
       <div className="grid grid-cols-1 gap-8 md:grid-cols-2 md:gap-12">
         <div className="self-start overflow-hidden rounded-2xl bg-button/20">
           <img
-            src={product.image}
+            src="https://placehold.co/600x600?text=Product"
             alt={product.name}
             className="aspect-square w-full object-cover"
           />
@@ -73,7 +110,7 @@ function ProductDetail() {
                 isExpanded ? "" : "line-clamp-6"
               }`}
             >
-              {product.description}
+              {product.description || "No description available."}
             </p>
 
             {isClamped && (
@@ -95,7 +132,7 @@ function ProductDetail() {
 
           <div className="mt-4 flex flex-col gap-2">
             <span className="text-sm font-medium text-primary-text/70">
-              Quantity: {product.stock}
+              Stock: {product.stock}
             </span>
 
             <div className="flex items-center gap-4">
@@ -106,7 +143,12 @@ function ProductDetail() {
                 onChange={setQuantity}
               />
 
-              <Button variant="bold" fullWidth className="h-10">
+              <Button
+                variant="bold"
+                fullWidth
+                className="h-10"
+                disabled={product.stock <= 0}
+              >
                 Add To Cart
               </Button>
             </div>

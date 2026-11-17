@@ -21,8 +21,9 @@ function NavigationBar() {
     }
 
     navigate(
-      `${PAGE_ROUTE_PATH.SEARCH_PRODUCT}?q=${encodeURIComponent(query)}`,
+      `${PAGE_ROUTE_PATH.SEARCH_PRODUCT}?search=${encodeURIComponent(query)}`,
     );
+
     setIsMobileSearchOpen(false);
   };
 

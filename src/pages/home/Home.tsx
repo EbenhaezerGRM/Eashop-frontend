@@ -1,67 +1,23 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
 import {
   ArrowRight,
   RotateCcw,
   ShieldCheck,
-  ShoppingCart,
   Sparkles,
   Truck,
 } from "lucide-react";
-import { CATEGORY } from "../../../config";
-import { formatPrice } from "../../utils/formatPrice";
-import { Button, CategoryPills } from "../../components/custom";
+import { CATEGORY, API_ACTION } from "../../../config";
+import { useApi } from "../../api/useApi";
+import {
+  CategoryPills,
+  ProductCard,
+  type Product,
+} from "../../components/custom";
 import { promoImage, heroImage } from "../../assets";
 
 const categoryPills = CATEGORY;
 
-interface Product {
-  id: string;
-  name: string;
-  badge: string;
-  image: string;
-  price: number;
-}
-
-const continueProducts: Product[] = [
-  {
-    id: "pixiedust-barrier-skincare",
-    name: "Pixiedust Barrier Skincare",
-    badge: "Healthcare",
-    image: "/images/products/pixiedust-barrier-skincare.jpg",
-    price: 200000,
-  },
-  {
-    id: "mary-jane-flatshoes",
-    name: "Mary Jane Flatshoes",
-    badge: "Fashion",
-    image: "/images/products/mary-jane-flatshoes.jpg",
-    price: 150000,
-  },
-  {
-    id: "bookshelf-lamp",
-    name: "Bookshelf Lamp",
-    badge: "Other",
-    image: "/images/products/bookshelf-lamp.jpg",
-    price: 450000,
-  },
-  {
-    id: "sandalwood-perfume",
-    name: "SandalWood Perfume",
-    badge: "Fashion",
-    image: "/images/products/sandalwood-perfume.jpg",
-    price: 80000,
-  },
-  {
-    id: "golden-ring",
-    name: "Golden Ring",
-    badge: "Accessories",
-    image: "/images/products/golden-ring.jpg",
-    price: 600000,
-  },
-];
-
-// Placeholder copy, adjust to match Eashop's real policies.
 const benefits = [
   {
     icon: Truck,
@@ -106,9 +62,7 @@ function SectionHeader({
         <p className="text-xs font-semibold uppercase tracking-widest text-primary-text/50">
           {eyebrow}
         </p>
-
         <h2 className="mt-1 text-2xl font-bold text-primary-text">{title}</h2>
-
         {subtitle && (
           <p className="mt-1 text-sm text-primary-text/60">{subtitle}</p>
         )}
@@ -127,64 +81,50 @@ function SectionHeader({
   );
 }
 
-function ProductCard({ product }: { product: Product }) {
-  return (
-    <div className="group flex flex-col overflow-hidden rounded-2xl border border-button/60 bg-background transition-all duration-300 hover:-translate-y-1 hover:shadow-lg">
-      <Link
-        to={`/products/${product.id}`}
-        className="relative block overflow-hidden bg-accent"
-      >
-        <span className="absolute right-3 top-3 z-10 rounded-md bg-background/90 px-2.5 py-1 text-[10px] font-medium text-primary-text shadow-sm backdrop-blur">
-          {product.badge}
-        </span>
-
-        <img
-          src={product.image}
-          alt={product.name}
-          className="h-44 w-full object-cover transition-transform duration-500 group-hover:scale-105 sm:h-52"
-        />
-      </Link>
-
-      <div className="flex flex-1 flex-col p-4">
-        <Link
-          to={`/products/${product.id}`}
-          className="text-sm font-medium text-primary-text hover:underline"
-        >
-          {product.name}
-        </Link>
-
-        <div className="mt-auto pt-3">
-          <p className="text-base font-bold text-primary-text">
-            {formatPrice(product.price)}
-          </p>
-
-          <Button variant="bold" fullWidth className="mt-3 gap-2">
-            <ShoppingCart className="h-4 w-4" />
-            Add to Cart
-          </Button>
-        </div>
-      </div>
-    </div>
-  );
-}
-
 function Home() {
   const heroRef = useRef<HTMLDivElement>(null);
   const [showQuickFilter, setShowQuickFilter] = useState(false);
+  const [products, setProducts] = useState<Product[]>([]);
+  const { request } = useApi();
+
+  const retrieveProductList = useCallback(async () => {
+    const response = await request({
+      method: "GET",
+      endpoint: API_ACTION.PRODUCT.GET_PRODUCT_LIST,
+      payload: {},
+    });
+
+    if (response) {
+      setProducts(response.data || []);
+    }
+  }, [request]);
+
+  useEffect(() => {
+    retrieveProductList();
+  }, [retrieveProductList]);
 
   useEffect(() => {
     const heroEl = heroRef.current;
     if (!heroEl) return;
 
     const observer = new IntersectionObserver(
-      ([entry]) => setShowQuickFilter(!entry.isIntersecting),
-      { rootMargin: "-64px 0px 0px 0px" },
+      ([entry]) => {
+        setShowQuickFilter(!entry.isIntersecting);
+      },
+      {
+        rootMargin: "-64px 0px 0px 0px",
+      },
     );
 
     observer.observe(heroEl);
 
     return () => observer.disconnect();
   }, []);
+
+  const handleAddToCart = (product: Product) => {
+    // Implement the logic to add the product to the cart
+    console.log("Adding product to cart:", product);
+  };
 
   return (
     <div className="flex min-h-screen flex-col">
@@ -199,22 +139,19 @@ function Home() {
       </div>
 
       <main className="flex-1">
-        {/* Hero */}
         <section ref={heroRef} className="relative overflow-hidden">
           <div
             className="h-[280px] w-full bg-fixed bg-cover bg-center sm:h-[380px] md:h-[440px]"
-            style={{ backgroundImage: `url(${promoImage})` }}
+            style={{
+              backgroundImage: `url(${promoImage})`,
+            }}
           />
-
-          {/* Soft fade so the image blends into the page below */}
           <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-background to-transparent" />
-
           <div className="relative z-10 mx-auto -mt-8 w-[calc(100%-32px)] max-w-7xl">
             <CategoryPills items={categoryPills} />
           </div>
         </section>
 
-        {/* Promo banner */}
         <section className="mx-auto mt-8 w-[calc(100%-32px)] max-w-7xl">
           <Link
             to="/products?promo=zepetto"
@@ -228,7 +165,6 @@ function Home() {
           </Link>
         </section>
 
-        {/* Benefits */}
         <section className="mx-auto mt-10 w-[calc(100%-32px)] max-w-7xl">
           <div className="grid grid-cols-2 gap-4 rounded-2xl bg-accent p-5 lg:grid-cols-4">
             {benefits.map((benefit) => {
@@ -239,7 +175,6 @@ function Home() {
                   <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-background text-primary-text shadow-sm">
                     <Icon className="h-5 w-5" />
                   </span>
-
                   <div className="min-w-0">
                     <p className="text-sm font-semibold text-primary-text">
                       {benefit.title}
@@ -254,7 +189,6 @@ function Home() {
           </div>
         </section>
 
-        {/* Products */}
         <section className="mx-auto mt-14 w-[calc(100%-32px)] max-w-7xl pb-16">
           <SectionHeader
             eyebrow="Featured"
@@ -263,12 +197,24 @@ function Home() {
             actionLabel="View all"
             actionTo="/product"
           />
-
-          <div className="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {continueProducts.map((product) => (
-              <ProductCard key={product.id} product={product} />
-            ))}
-          </div>
+          {products.length > 0 ? (
+            <div className="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {products.map((product) => (
+                <ProductCard
+                  key={product.id}
+                  product={product}
+                  showAddToCart
+                  onAddToCart={handleAddToCart}
+                />
+              ))}
+            </div>
+          ) : (
+            <div className="mt-6 rounded-2xl border border-button/60 bg-background px-4 py-10 text-center">
+              <p className="text-sm text-primary-text/60">
+                No products available at the moment.
+              </p>
+            </div>
+          )}
         </section>
       </main>
     </div>

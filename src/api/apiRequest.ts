@@ -11,7 +11,7 @@ interface ApiRequestParams {
 export const apiRequest = async ({
   method,
   endpoint,
-  payload,
+  payload = {},
 }: ApiRequestParams): Promise<any> => {
   const response = await axiosInstance.request({
     method,

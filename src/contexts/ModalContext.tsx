@@ -5,7 +5,11 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { AlertModal, ConfirmationModal } from "../components/custom";
+import {
+  AlertModal,
+  ConfirmationModal,
+  GlobalLoading,
+} from "../components/custom";
 
 interface AlertModalState {
   open: boolean;
@@ -37,6 +41,9 @@ interface ModalContextValue {
 
   handleOpenModalConfirm: (params: OpenConfirmParams) => void;
   handleCloseModalConfirm: () => void;
+
+  handleStartLoading: () => void;
+  handleStopLoading: () => void;
 }
 
 export const ModalContext = createContext<ModalContextValue | undefined>(
@@ -58,6 +65,9 @@ export function ModalProvider({ children }: { children: ReactNode }) {
       onConfirm: undefined,
     });
 
+  const [loadingCount, setLoadingCount] = useState(0);
+
+  //Alert Modal
   const handleOpenModalAlert = useCallback(
     ({ title = "Information", message }: OpenAlertParams) => {
       setAlertModal({
@@ -76,6 +86,7 @@ export function ModalProvider({ children }: { children: ReactNode }) {
     }));
   }, []);
 
+  //Confirmation Modal
   const handleOpenModalConfirm = useCallback(
     ({ title = "Confirmation", message, onConfirm }: OpenConfirmParams) => {
       setConfirmationModal({
@@ -98,12 +109,19 @@ export function ModalProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const handleConfirm = async () => {
-    if (!confirmationModal.onConfirm) {
-      return;
-    }
+    if (!confirmationModal.onConfirm) return;
 
     await confirmationModal.onConfirm();
   };
+
+  //Global Loading
+  const handleStartLoading = useCallback(() => {
+    setLoadingCount((prev) => prev + 1);
+  }, []);
+
+  const handleStopLoading = useCallback(() => {
+    setLoadingCount((prev) => Math.max(0, prev - 1));
+  }, []);
 
   return (
     <ModalContext.Provider
@@ -112,6 +130,8 @@ export function ModalProvider({ children }: { children: ReactNode }) {
         handleCloseModalAlert,
         handleOpenModalConfirm,
         handleCloseModalConfirm,
+        handleStartLoading,
+        handleStopLoading,
       }}
     >
       {children}
@@ -130,6 +150,8 @@ export function ModalProvider({ children }: { children: ReactNode }) {
         onConfirm={handleConfirm}
         onCancel={handleCloseModalConfirm}
       />
+
+      <GlobalLoading open={loadingCount > 0} />
     </ModalContext.Provider>
   );
 }

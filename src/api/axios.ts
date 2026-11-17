@@ -1,10 +1,12 @@
 import axios from "axios";
+import { APPLICATION_HOST } from "../../config";
 
 const axiosInstance = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE_URL,
+  baseURL: APPLICATION_HOST,
   headers: {
     "Content-Type": "application/json",
   },
+  timeout: 30000,
 });
 
 export default axiosInstance;
