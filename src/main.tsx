@@ -1,13 +1,16 @@
-import { createRoot } from "react-dom/client";
 // import { StrictMode } from "react";
-import { ModalProvider } from "../src/contexts/ModalContext";
+import { createRoot } from "react-dom/client";
+import { ModalProvider } from "./contexts/ModalContext";
+import { AuthProvider } from "./contexts/AuthContext";
 import App from "./App";
 import "./index.css";
 
 createRoot(document.getElementById("root")!).render(
   // <StrictMode>
   <ModalProvider>
-    <App />
+    <AuthProvider>
+      <App />
+    </AuthProvider>
   </ModalProvider>,
   // </StrictMode>,
 );

@@ -78,7 +78,6 @@ function Register() {
         max: 12,
       });
     }
-
     if (newForm.phoneNumber.statusErr) {
       isValid = false;
     }
@@ -94,7 +93,6 @@ function Register() {
         min: 8,
       });
     }
-
     if (newForm.password.statusErr) {
       isValid = false;
     }
@@ -221,7 +219,7 @@ function Register() {
               error={form.password.statusErr}
               errorMessage={form.password.message}
               onChange={handleChangeForm}
-              maxLength={50}
+              maxLength={15}
               mandatory
             />
 

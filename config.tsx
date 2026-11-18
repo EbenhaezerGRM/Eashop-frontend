@@ -14,12 +14,17 @@ export const API_ACTION = {
   AUTHENTICATION: {
     REGISTER: "/auth/register",
     LOGIN: "/auth/login",
+    GET_CURRENT_USER: "/auth/me",
   },
 
   PRODUCT: {
     GET_PRODUCT_LIST: "/products/get-all",
     SEARCH_PRODUCT: "/products/search",
     GET_PRODUCT_DETAIL: "/products/search",
+  },
+
+  CART: {
+    ADD_ITEM: "carts/add-item",
   },
 };
 

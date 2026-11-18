@@ -1,13 +1,10 @@
 import { useState } from "react";
-import { Link } from "react-router";
-import {
-  INIT_FIELD,
-  MESSAGE,
-  MODAL_TITLE,
-  PAGE_ROUTE_PATH,
-} from "../../../config";
+import { Link, useNavigate, useLocation } from "react-router";
+import { INIT_FIELD, API_ACTION, PAGE_ROUTE_PATH } from "../../../config";
 import { Button, InputText } from "../../components/custom";
 import { useModal } from "../../hooks/useModal";
+import { useAuth } from "../../contexts/AuthContext";
+import { useApi } from "../../api/useApi";
 import { logo, lowPolyBg } from "../../assets";
 import {
   validateEmail,
@@ -21,7 +18,12 @@ interface LoginForm {
 }
 
 function LoginPage() {
+  const navigate = useNavigate();
+  const location = useLocation();
+
   const { handleOpenModalAlert } = useModal();
+  const { handleLoginSuccess } = useAuth();
+  const { request } = useApi();
 
   const [form, setForm] = useState<LoginForm>({
     email: { ...INIT_FIELD.inputText },
@@ -47,13 +49,21 @@ function LoginPage() {
     let isValid = true;
 
     newForm.email = validateEmail(newForm.email);
-    if (newForm.email.statusErr) isValid = false;
+    if (newForm.email.statusErr) {
+      isValid = false;
+    }
 
     newForm.password = validateRequired(newForm.password);
-    if (newForm.password.statusErr) isValid = false;
+    if (newForm.password.statusErr) {
+      isValid = false;
+    }
 
     setForm(newForm);
-    return { isValid, form: newForm };
+
+    return {
+      isValid,
+      form: newForm,
+    };
   };
 
   const handleLogin = async () => {
@@ -68,14 +78,31 @@ function LoginPage() {
       password: validatedForm.password.value,
     };
 
-    if (payload.email === "test@gmail.com") {
-      console.log("Login payload:", payload);
-    } else {
+    const response = await request({
+      method: "POST",
+      endpoint: API_ACTION.AUTHENTICATION.LOGIN,
+      payload,
+    });
+
+    if (!response) return;
+
+    const loginData = response.data;
+
+    if (!loginData?.accessToken) {
       handleOpenModalAlert({
-        title: MODAL_TITLE.LOGIN_FAILED,
-        message: MESSAGE.LOGIN_FAILED,
+        title: "Login Failed",
+        message: "Access token was not found in login response.",
       });
+
+      return;
     }
+
+    handleLoginSuccess(loginData.accessToken);
+
+    const from = location.state?.from?.pathname || PAGE_ROUTE_PATH.HOME;
+    navigate(from, {
+      replace: true,
+    });
   };
 
   return (
@@ -99,26 +126,23 @@ function LoginPage() {
             maxLength={50}
             mandatory
           />
-
           <div className="relative">
             <InputText
               name="password"
               label="Password"
+              type="password"
               value={form.password.value}
               error={form.password.statusErr}
               errorMessage={form.password.message}
               onChange={handleChangeForm}
-              maxLength={50}
+              maxLength={15}
               mandatory
             />
           </div>
         </div>
 
         <div className="mt-8 text-center text-sm">
-          <span className="text-primary-text/70">
-            Don&apos;t have an account?{" "}
-          </span>
-
+          <span className="text-primary-text/70">Don't have an account? </span>
           <Link
             to={PAGE_ROUTE_PATH.REGISTER}
             className="font-medium text-primary-text underline-offset-4 hover:underline"

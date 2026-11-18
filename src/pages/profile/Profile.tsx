@@ -1,4 +1,4 @@
-import { Link } from "react-router";
+import { Link, useNavigate } from "react-router";
 import {
   ChevronRight,
   ClipboardList,
@@ -6,40 +6,35 @@ import {
   ReceiptText,
   Store,
   Ticket,
+  Phone,
+  MapPin,
+  LogOut,
+  Mail,
 } from "lucide-react";
 import { PAGE_ROUTE_PATH } from "../../../config";
 import { formatPrice } from "../../utils/formatPrice";
-
-// type OrderStatus = "Pending" | "Shipped" | "Completed" | "Cancelled";
+import { useAuth } from "../../contexts/AuthContext";
 
 interface Order {
   id: string;
   date: string;
-  // status: OrderStatus;
   total: number;
 }
-
-const user = {
-  name: "Ayu Lestari",
-};
 
 const orders: Order[] = [
   {
     id: "ESH-20261018-001",
     date: "18 Oct 2026",
-    // status: "Shipped",
     total: 500000,
   },
   {
     id: "ESH-20261005-014",
     date: "5 Oct 2026",
-    // status: "Completed",
     total: 80000,
   },
   {
     id: "ESH-20260921-007",
     date: "21 Sep 2026",
-    // status: "Cancelled",
     total: 600000,
   },
 ];
@@ -65,28 +60,94 @@ const shopMenus = [
   },
 ];
 
-// const statusClass: Record<OrderStatus, string> = {
-//   Pending: "bg-button text-primary-text",
-//   Shipped: "border border-primary-text text-primary-text",
-//   Completed: "bg-primary-text text-background",
-//   Cancelled: "border border-red-500/40 text-red-500",
-// };
-
 function Profile() {
-  const initial = user.name.trim().charAt(0).toUpperCase();
+  const navigate = useNavigate();
+  const { user, handleLogout } = useAuth();
+
+  const defaultAddress =
+    user?.addresses?.find((address) => address.isDefault) ??
+    user?.addresses?.[0];
+
+  const initial = user?.name?.trim().charAt(0).toUpperCase() || "?";
+  const formattedAddress = defaultAddress
+    ? [
+        defaultAddress.street,
+        defaultAddress.district,
+        defaultAddress.city,
+        defaultAddress.province,
+        defaultAddress.postalCode,
+      ]
+        .filter(Boolean)
+        .join(", ")
+    : "No address available";
+
+  const handleClickLogout = () => {
+    handleLogout();
+
+    navigate(PAGE_ROUTE_PATH.LOGIN, {
+      replace: true,
+    });
+  };
 
   return (
     <div className="mx-auto w-[calc(100%-32px)] max-w-4xl py-10">
-      <section className="flex items-center gap-4 rounded-2xl border border-button/60 bg-background p-5">
-        <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-primary-text text-2xl font-bold text-background">
-          {initial}
+      <section className="rounded-2xl border border-button/60 bg-background p-5">
+        <div className="flex items-center justify-between gap-4">
+          <div className="flex min-w-0 items-center gap-4">
+            <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-primary-text text-2xl font-bold text-background">
+              {initial}
+            </div>
+            <div className="min-w-0">
+              <p className="text-xs text-primary-text/60">Account</p>
+              <h1 className="truncate text-xl font-bold text-primary-text">
+                {user?.name || "User"}
+              </h1>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={handleClickLogout}
+            className="flex shrink-0 items-center gap-2 rounded-xl border border-red-500/40 px-3 py-2 text-sm font-medium text-red-500 transition-colors hover:bg-red-50"
+          >
+            <LogOut className="h-4 w-4" />
+            <span className="hidden sm:inline">Logout</span>
+          </button>
         </div>
 
-        <div className="min-w-0">
-          <p className="text-xs text-primary-text/60">Account</p>
-          <h1 className="truncate text-xl font-bold text-primary-text">
-            {user.name}
-          </h1>
+        <div className="mt-6 space-y-4 border-t border-button/40 pt-5">
+          <div className="flex items-start gap-3">
+            <Mail className="mt-0.5 h-5 w-5 shrink-0 text-primary-text/60" />
+            <div className="min-w-0">
+              <p className="text-xs text-primary-text/60">Email</p>
+              <p className="break-all text-sm font-medium text-primary-text">
+                {user?.email || "-"}
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-start gap-3">
+            <Phone className="mt-0.5 h-5 w-5 shrink-0 text-primary-text/60" />
+            <div className="min-w-0">
+              <p className="text-xs text-primary-text/60">Phone Number</p>
+              <p className="text-sm font-medium text-primary-text">
+                {user?.phone || "-"}
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-start gap-3">
+            <MapPin className="mt-0.5 h-5 w-5 shrink-0 text-primary-text/60" />
+            <div className="min-w-0">
+              <p className="text-xs text-primary-text/60">Address</p>
+              <p className="text-sm font-medium leading-relaxed text-primary-text">
+                {defaultAddress?.recipientName && (
+                  <span className="block">{defaultAddress.recipientName}</span>
+                )}
+                {formattedAddress}
+              </p>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -118,7 +179,6 @@ function Profile() {
                     {menu.description}
                   </span>
                 </span>
-
                 <ChevronRight className="h-4 w-4 shrink-0 text-primary-text/40 transition-transform group-hover:translate-x-0.5" />
               </Link>
             );
@@ -130,7 +190,7 @@ function Profile() {
         <div className="flex items-center gap-2">
           <ReceiptText className="h-5 w-5 text-primary-text" />
           <h2 className="text-lg font-semibold text-primary-text">
-            Order History
+            Order History Dummy
           </h2>
         </div>
 
@@ -143,22 +203,17 @@ function Profile() {
         ) : (
           <div className="mt-4 flex flex-col gap-4">
             {orders.map((order) => (
-              <div className="flex flex-col gap-3 rounded-2xl border border-button/60 bg-background p-4 transition-colors">
-                <div className="flex items-center justify-between gap-3">
-                  <div className="flex flex-col">
-                    <span className="text-sm font-semibold text-primary-text">
-                      {order.id}
-                    </span>
-                    <span className="text-xs text-primary-text/60">
-                      {order.date}
-                    </span>
-                  </div>
-
-                  {/* <span
-                    className={`shrink-0 rounded-full px-3 py-1 text-xs font-medium ${statusClass[order.status]}`}
-                  >
-                    {order.status}
-                  </span> */}
+              <div
+                key={order.id}
+                className="flex flex-col gap-3 rounded-2xl border border-button/60 bg-background p-4 transition-colors"
+              >
+                <div className="flex flex-col">
+                  <span className="text-sm font-semibold text-primary-text">
+                    {order.id}
+                  </span>
+                  <span className="text-xs text-primary-text/60">
+                    {order.date}
+                  </span>
                 </div>
 
                 <div className="flex items-center justify-between border-t border-button/40 pt-3">
