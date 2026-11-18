@@ -1,13 +1,9 @@
 import { useState } from "react";
-import { Link } from "react-router";
-import {
-  INIT_FIELD,
-  MESSAGE,
-  MODAL_TITLE,
-  PAGE_ROUTE_PATH,
-} from "../../../config";
-import { Button, InputDateTime, InputText } from "../../components/custom";
+import { Link, useNavigate } from "react-router";
+import { INIT_FIELD, API_ACTION, PAGE_ROUTE_PATH } from "../../../config";
+import { Button, InputText } from "../../components/custom";
 import { useModal } from "../../hooks/useModal";
+import { useApi } from "../../api/useApi";
 import { lowPolyBg } from "../../assets";
 import {
   validateEmail,
@@ -18,27 +14,40 @@ import {
 
 interface RegisterForm {
   fullName: FormField;
-  dateOfBirth: FormField;
   phoneNumber: FormField;
   email: FormField;
   password: FormField;
+  street: FormField;
+  city: FormField;
+  province: FormField;
+  district: FormField;
+  postalCode: FormField;
 }
 
 function Register() {
+  const navigate = useNavigate();
   const { handleOpenModalAlert } = useModal();
+  const { request } = useApi();
 
   const [form, setForm] = useState<RegisterForm>({
     fullName: { ...INIT_FIELD.inputText },
-    dateOfBirth: { ...INIT_FIELD.inputDateTime },
     phoneNumber: { ...INIT_FIELD.inputText },
     email: { ...INIT_FIELD.inputText },
     password: { ...INIT_FIELD.inputText },
+    street: { ...INIT_FIELD.inputText },
+    city: { ...INIT_FIELD.inputText },
+    province: { ...INIT_FIELD.inputText },
+    district: { ...INIT_FIELD.inputText },
+    postalCode: { ...INIT_FIELD.inputText },
   });
 
   const handleChangeForm = (event: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = event.target;
 
-    if (name === "phoneNumber" && !/^\d*$/.test(value)) {
+    if (
+      (name === "phoneNumber" || name === "postalCode") &&
+      !/^\d*$/.test(value)
+    ) {
       return;
     }
 
@@ -62,16 +71,14 @@ function Register() {
       isValid = false;
     }
 
-    newForm.dateOfBirth = validateRequired(newForm.dateOfBirth);
-    if (newForm.dateOfBirth.statusErr) {
-      isValid = false;
+    newForm.phoneNumber = validateRequired(newForm.phoneNumber);
+    if (!newForm.phoneNumber.statusErr) {
+      newForm.phoneNumber = validateLength(newForm.phoneNumber, {
+        min: 10,
+        max: 12,
+      });
     }
 
-    newForm.phoneNumber = validateRequired(newForm.phoneNumber);
-    newForm.phoneNumber = validateLength(newForm.phoneNumber, {
-      min: 10,
-      max: 12,
-    });
     if (newForm.phoneNumber.statusErr) {
       isValid = false;
     }
@@ -83,15 +90,37 @@ function Register() {
 
     newForm.password = validateRequired(newForm.password);
     if (!newForm.password.statusErr) {
-      newForm.password = validateLength(newForm.password, { min: 8 });
+      newForm.password = validateLength(newForm.password, {
+        min: 8,
+      });
     }
 
     if (newForm.password.statusErr) {
       isValid = false;
     }
 
+    newForm.street = validateRequired(newForm.street);
+    newForm.city = validateRequired(newForm.city);
+    newForm.province = validateRequired(newForm.province);
+    newForm.district = validateRequired(newForm.district);
+    newForm.postalCode = validateRequired(newForm.postalCode);
+
+    if (
+      newForm.street.statusErr ||
+      newForm.city.statusErr ||
+      newForm.province.statusErr ||
+      newForm.district.statusErr ||
+      newForm.postalCode.statusErr
+    ) {
+      isValid = false;
+    }
+
     setForm(newForm);
-    return { isValid, form: newForm };
+
+    return {
+      isValid,
+      form: newForm,
+    };
   };
 
   const handleRegister = async () => {
@@ -102,31 +131,40 @@ function Register() {
     }
 
     const payload = {
-      fullName: validatedForm.fullName.value.trim(),
-      dateOfBirth: validatedForm.dateOfBirth.value.trim(),
-      phoneNumber: validatedForm.phoneNumber.value.trim(),
+      name: validatedForm.fullName.value.trim(),
       email: validatedForm.email.value.trim(),
       password: validatedForm.password.value,
+      phone: validatedForm.phoneNumber.value.trim(),
+      address: {
+        recipientName: validatedForm.fullName.value.trim(),
+        phone: validatedForm.phoneNumber.value.trim(),
+        street: validatedForm.street.value.trim(),
+        city: validatedForm.city.value.trim(),
+        province: validatedForm.province.value.trim(),
+        district: validatedForm.district.value.trim(),
+        postalCode: validatedForm.postalCode.value.trim(),
+        notes: "",
+      },
     };
 
-    if (payload.email === "test@gmail.com") {
-      handleOpenModalAlert({
-        title: MODAL_TITLE.REGISTER_FAILED,
-        message: MESSAGE.REGISTER_FAILED,
-      });
-    } else {
-      console.log("Register payload:", payload);
+    const response = await request({
+      method: "POST",
+      endpoint: API_ACTION.AUTHENTICATION.REGISTER,
+      payload,
+    });
+
+    if (!response) {
+      return;
     }
-  };
 
-  const getToday = () => {
-    const now = new Date();
+    handleOpenModalAlert({
+      title: "Registration Successful",
+      message:
+        response.data?.message ||
+        "Your account has been successfully created. Please login.",
+    });
 
-    const year = now.getFullYear();
-    const month = String(now.getMonth() + 1).padStart(2, "0");
-    const day = String(now.getDate()).padStart(2, "0");
-
-    return `${year}-${month}-${day}`;
+    navigate(PAGE_ROUTE_PATH.LOGIN);
   };
 
   return (
@@ -135,12 +173,11 @@ function Register() {
       style={{ backgroundImage: `url(${lowPolyBg})` }}
     >
       <div className="flex w-full max-w-4xl flex-col justify-between rounded-3xl bg-white p-10 shadow-xl md:min-h-[560px] md:flex-row">
-        <div className="flex w-full flex-col md:max-w-sm">
+        <div className="flex w-full flex-col">
           <div className="mb-6">
             <h1 className="text-2xl font-semibold text-primary-text">
               Hello, first time using Eashop?
             </h1>
-
             <p className="mt-1 text-sm text-primary-text/70">
               Let us sign you up....
             </p>
@@ -157,19 +194,6 @@ function Register() {
               maxLength={50}
               mandatory
             />
-
-            <InputDateTime
-              name="dateOfBirth"
-              label="Date Of Birth"
-              value={form.dateOfBirth.value}
-              error={form.dateOfBirth.statusErr}
-              errorMessage={form.dateOfBirth.message}
-              onChange={handleChangeForm}
-              maxDate={getToday()}
-              type="date"
-              mandatory
-            />
-
             <InputText
               name="email"
               label="Email"
@@ -180,7 +204,6 @@ function Register() {
               maxLength={50}
               mandatory
             />
-
             <InputText
               name="phoneNumber"
               label="Phone Number"
@@ -191,7 +214,6 @@ function Register() {
               maxLength={12}
               mandatory
             />
-
             <InputText
               name="password"
               label="Password"
@@ -202,13 +224,70 @@ function Register() {
               maxLength={50}
               mandatory
             />
+
+            <div className="border-button/60 pt-5">
+              <h2 className="mb-4 text-base font-semibold text-primary-text">
+                Address Information
+              </h2>
+              <div className="space-y-4">
+                <InputText
+                  name="street"
+                  label="Street"
+                  value={form.street.value}
+                  error={form.street.statusErr}
+                  errorMessage={form.street.message}
+                  onChange={handleChangeForm}
+                  maxLength={150}
+                  mandatory
+                />
+                <InputText
+                  name="city"
+                  label="City"
+                  value={form.city.value}
+                  error={form.city.statusErr}
+                  errorMessage={form.city.message}
+                  onChange={handleChangeForm}
+                  maxLength={50}
+                  mandatory
+                />
+                <InputText
+                  name="province"
+                  label="Province"
+                  value={form.province.value}
+                  error={form.province.statusErr}
+                  errorMessage={form.province.message}
+                  onChange={handleChangeForm}
+                  maxLength={50}
+                  mandatory
+                />
+                <InputText
+                  name="district"
+                  label="District"
+                  value={form.district.value}
+                  error={form.district.statusErr}
+                  errorMessage={form.district.message}
+                  onChange={handleChangeForm}
+                  maxLength={50}
+                  mandatory
+                />
+                <InputText
+                  name="postalCode"
+                  label="Postal Code"
+                  value={form.postalCode.value}
+                  error={form.postalCode.statusErr}
+                  errorMessage={form.postalCode.message}
+                  onChange={handleChangeForm}
+                  maxLength={5}
+                  mandatory
+                />
+              </div>
+            </div>
           </div>
 
-          <div className="mt-3 text-sm">
+          <div className="mt-6 text-sm">
             <span className="text-primary-text/70">
               Already have an account?{" "}
             </span>
-
             <Link
               to={PAGE_ROUTE_PATH.LOGIN}
               className="font-medium text-primary-text underline-offset-4 hover:underline"
@@ -216,12 +295,12 @@ function Register() {
               Login
             </Link>
           </div>
-        </div>
 
-        <div className="mt-8 flex items-end justify-end md:mt-0">
-          <Button variant="bold" fullWidth onClick={handleRegister}>
-            Register
-          </Button>
+          <div className="mt-6">
+            <Button variant="bold" fullWidth onClick={handleRegister}>
+              Register
+            </Button>
+          </div>
         </div>
       </div>
     </div>
