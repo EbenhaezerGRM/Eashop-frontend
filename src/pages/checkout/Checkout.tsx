@@ -18,6 +18,7 @@ import {
 import { shopBag } from "../../assets";
 import { useApi } from "../../api/useApi";
 import { useAuth } from "../../contexts/AuthContext";
+import { formatPrice } from "../../utils/formatPrice";
 
 interface CartItem {
   sellerId: number;
@@ -199,13 +200,6 @@ const paymentOptions: PaymentOption[] = [
     note: "Bayar tunai ke kurir",
   },
 ];
-
-const formatPrice = (value: number) =>
-  new Intl.NumberFormat("id-ID", {
-    style: "currency",
-    currency: "IDR",
-    maximumFractionDigits: 0,
-  }).format(value);
 
 //Group items by store
 const groupItemsByStore = (cartItems: CartItem[]): StoreGroup[] => {

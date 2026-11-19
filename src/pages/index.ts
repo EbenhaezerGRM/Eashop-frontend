@@ -5,16 +5,14 @@ import Login from "./authentication/Login";
 //Profile
 import Profile from "./profile/Profile";
 
-//Profile - Order
-import IncomingOrderHistory from "./profile/orderHistory/IncomingOrderHistory";
+//Profile - Seller Dashboard
+import SellerDashboard from "./profile/seller/SellerDashboard";
 
-//Profile - Product
-import ManageProduct from "./profile/product/ManageProduct";
-import AddProduct from "./profile/product/AddProduct";
+import ManageProduct from "./profile/seller/product/ManageProduct";
+import AddProduct from "./profile/seller/product/AddProduct";
 
-//Profile - Voucher
-import ManageVoucher from "./profile/voucher/ManageVoucher";
-import AddVoucher from "./profile/voucher/AddVoucher";
+import ManageVoucher from "./profile/seller/voucher/ManageVoucher";
+import AddVoucher from "./profile/seller/voucher/AddVoucher";
 
 // Home Public
 import Home from "./home/Home";
@@ -32,7 +30,7 @@ export {
   Register,
   Login,
   Profile,
-  IncomingOrderHistory,
+  SellerDashboard,
   ManageProduct,
   AddProduct,
   ManageVoucher,

@@ -26,7 +26,6 @@ interface LoginForm {
 function LoginPage() {
   const navigate = useNavigate();
   const location = useLocation();
-
   const { handleOpenModalAlert } = useModal();
   const { handleLoginSuccess } = useAuth();
   const { request } = useApi();

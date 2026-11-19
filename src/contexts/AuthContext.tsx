@@ -6,7 +6,6 @@ import {
   useState,
   type ReactNode,
 } from "react";
-
 import { API_ACTION } from "../../config";
 import { useApi } from "../api/useApi";
 
@@ -25,6 +24,7 @@ export interface UserAddress {
 
 export interface AuthUser {
   id: number;
+  sellerId: number;
   name: string;
   email: string;
   phone: string;

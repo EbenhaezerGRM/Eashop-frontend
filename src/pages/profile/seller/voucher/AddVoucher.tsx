@@ -1,18 +1,26 @@
 import { useState } from "react";
 import type { ChangeEvent } from "react";
 import { useNavigate } from "react-router";
-import { INIT_FIELD, PAGE_ROUTE_PATH } from "../../../../config";
+import {
+  INIT_FIELD,
+  MESSAGE,
+  MODAL_TITLE,
+  PAGE_ROUTE_PATH,
+} from "../../../../../config";
 import {
   Button,
   InputSelect,
   InputText,
   InputCurrency,
-} from "../../../components/custom";
+} from "../../../../components/custom";
 import {
   validateRequired,
   validateValue,
   type FormField,
-} from "../../../utils/validation";
+} from "../../../../utils/validation";
+import { useApi } from "../../../../api/useApi";
+import { useAuth } from "../../../../contexts/AuthContext";
+import { useModal } from "../../../../contexts/ModalContext";
 
 type VoucherType = "fixed" | "percent";
 
@@ -26,7 +34,7 @@ interface AddVoucherForm {
   voucherAmount: FormField;
   startDate: FormField;
   endDate: FormField;
-  code: FormField;
+  isStackable: FormField;
 }
 
 const MIN_AMOUNT = 1_000;
@@ -36,8 +44,19 @@ const MAX_VOUCHER_AMOUNT = 10_000;
 const NUMERIC_FIELDS = ["discountPercent", "voucherAmount"];
 
 const voucherTypeOptions = [
-  { label: "Discount Amount (Rp)", value: "fixed" },
-  { label: "Discount Percentage (%)", value: "percent" },
+  {
+    label: "Discount Amount (Rp)",
+    value: "fixed",
+  },
+  {
+    label: "Discount Percentage (%)",
+    value: "percent",
+  },
+];
+
+const stackableOptions = [
+  { label: "Yes", value: "true" },
+  { label: "No", value: "false" },
 ];
 
 function getTodayString() {
@@ -50,7 +69,11 @@ function getTodayString() {
 
 function AddVoucher() {
   const navigate = useNavigate();
+  const { request } = useApi();
+  const { user } = useAuth();
+  const { handleOpenModalAlert } = useModal();
 
+  const [isLoading, setIsLoading] = useState(false);
   const [form, setForm] = useState<AddVoucherForm>({
     name: { ...INIT_FIELD.inputText },
     type: { ...INIT_FIELD.inputText },
@@ -61,10 +84,8 @@ function AddVoucher() {
     voucherAmount: { ...INIT_FIELD.inputText },
     startDate: { ...INIT_FIELD.inputText },
     endDate: { ...INIT_FIELD.inputText },
-    code: { ...INIT_FIELD.inputText },
+    isStackable: { ...INIT_FIELD.inputText, value: "false" },
   });
-
-  const [isLoading, setIsLoading] = useState(false);
 
   const voucherType = form.type.value as VoucherType | "";
 
@@ -77,14 +98,11 @@ function AddVoucher() {
       return;
     }
 
-    const nextValue =
-      name === "code" ? value.toUpperCase().replace(/\s/g, "") : value;
-
     setForm((prev) => ({
       ...prev,
       [name]: {
         ...prev[name as keyof AddVoucherForm],
-        value: nextValue,
+        value: value,
         statusErr: false,
         message: "",
       },
@@ -231,18 +249,9 @@ function AddVoucher() {
         isValid = false;
       }
 
-      newForm.code = validateRequired(newForm.code);
-      if (
-        !newForm.code.statusErr &&
-        !/^[A-Z0-9]{4,20}$/.test(newForm.code.value)
-      ) {
-        newForm.code = {
-          ...newForm.code,
-          statusErr: true,
-          message: "Code must be 4-20 characters (letters and numbers only)",
-        };
-      }
-      if (newForm.code.statusErr) {
+      newForm.isStackable = validateRequired(newForm.isStackable);
+
+      if (newForm.isStackable.statusErr) {
         isValid = false;
       }
     }
@@ -261,45 +270,51 @@ function AddVoucher() {
     try {
       setIsLoading(true);
 
-      const base = {
+      const startDate = new Date(`${validatedForm.startDate.value}T00:00:00`);
+      const endDate = new Date(`${validatedForm.endDate.value}T23:59:59.999`);
+
+      const payload = {
         name: validatedForm.name.value.trim(),
-        minPayment: Number(validatedForm.minPayment.value),
-        voucherAmount: Number(validatedForm.voucherAmount.value),
-        startDate: validatedForm.startDate.value,
-        endDate: validatedForm.endDate.value,
-        code: validatedForm.code.value,
+        source: "SELLER",
+        sellerId: user?.sellerId,
+        voucherType: "DISCOUNT",
+        stock: Number(validatedForm.voucherAmount.value),
+        discountType: voucherType === "fixed" ? "FIXED" : "PERCENTAGE",
+        discountValue:
+          voucherType === "fixed"
+            ? Number(validatedForm.discountAmount.value)
+            : Number(validatedForm.discountPercent.value),
+        minimumPurchase: Number(validatedForm.minPayment.value),
+        maximumDiscount:
+          voucherType === "percent"
+            ? Number(validatedForm.maxDiscount.value)
+            : null,
+        isStackable: validatedForm.isStackable.value === "true",
+        startsAt: startDate.toISOString(),
+        endsAt: endDate.toISOString(),
       };
 
-      const payload =
-        voucherType === "fixed"
-          ? {
-              ...base,
-              type: "fixed" as const,
-              discountAmount: Number(validatedForm.discountAmount.value),
-            }
-          : {
-              ...base,
-              type: "percent" as const,
-              discountPercent: Number(validatedForm.discountPercent.value),
-              maxDiscount: Number(validatedForm.maxDiscount.value),
-            };
+      const response = await request({
+        method: "POST",
+        endpoint: "/promos/create",
+        payload,
+      });
 
-      console.log("Add voucher payload:", payload);
-
-      // TODO:
-      // API Add Voucher akan ditambahkan di sini.
-      // Pastikan backend juga mengecek kode voucher harus unik.
-
-      navigate(PAGE_ROUTE_PATH.PROFILE.MANAGE_VOUCHER);
-    } catch (error) {
-      console.error("Add voucher failed:", error);
+      if (response?.success) {
+        navigate(PAGE_ROUTE_PATH.SELLER.MANAGE_VOUCHER);
+      } else {
+        handleOpenModalAlert({
+          title: MODAL_TITLE.FAILED,
+          message: response?.message || MESSAGE.ADD_VOUCHER_FAILED,
+        });
+      }
     } finally {
       setIsLoading(false);
     }
   };
 
   const onClickCancel = () => {
-    navigate(PAGE_ROUTE_PATH.PROFILE.MANAGE_VOUCHER);
+    navigate(PAGE_ROUTE_PATH.SELLER.MANAGE_VOUCHER);
   };
 
   return (
@@ -426,18 +441,19 @@ function AddVoucher() {
                 onChange={handleChangeForm}
                 mandatory
               />
-            </div>
 
-            <InputText
-              name="code"
-              label="Voucher Code"
-              value={form.code.value}
-              error={form.code.statusErr}
-              errorMessage={form.code.message}
-              onChange={handleChangeForm}
-              maxLength={20}
-              mandatory
-            />
+              <InputSelect
+                name="isStackable"
+                label="Can combined with other promotions?"
+                placeholder="Select option"
+                options={stackableOptions}
+                value={form.isStackable.value}
+                error={form.isStackable.statusErr}
+                errorMessage={form.isStackable.message}
+                onChange={handleChangeForm}
+                mandatory
+              />
+            </div>
           </>
         )}
 

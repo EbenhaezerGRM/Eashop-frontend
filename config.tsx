@@ -31,6 +31,16 @@ export const API_ACTION = {
   CHECKOUT: {
     GET_CHECKOUT_PREVIEW: "checkout/preview",
   },
+
+  ORDERS: {
+    GET_MY_ORDERS: "orders/me",
+  },
+
+  SELLER: {
+    REGISTER: "sellers/register",
+    GET_SELLER_PRODUCT: "/sellers/me/products",
+    DELETE_SELLER_PRODUCT: "/sellers/me/products",
+  },
 };
 
 export const PAGE_ROUTE_PATH = {
@@ -41,7 +51,10 @@ export const PAGE_ROUTE_PATH = {
 
   PROFILE: {
     PROFILE: "/Profile",
-    INCOMING_ORDER_HISTORY: "/Profile/IncomingOrderHistory",
+  },
+
+  SELLER: {
+    SELLER_DASHBOARD: "/Profile/SellerDashboard",
 
     MANAGE_PRODUCT: "/Profile/ManageProduct",
     ADD_PRODUCT: "/Profile/AddProduct",
@@ -113,8 +126,12 @@ export const MESSAGE = {
   UPDATE_PRODUCT_SUCCESS: "Product updated successfully.",
   UPDATE_PRODUCT_FAILED: "Failed to update product.",
 
+  DELETE_PRODUCT_CONFIRMATION: "Are you sure you want to delete this product?",
   DELETE_PRODUCT_SUCCESS: "Product deleted successfully.",
   DELETE_PRODUCT_FAILED: "Failed to delete product.",
+
+  ADD_VOUCHER_SUCCESS: "Voucher added successfully.",
+  ADD_VOUCHER_FAILED: "Failed to add Voucher.",
 
   STOCK_LIMIT_REACHED:
     "You have reached the maximum available quantity for this product.",

@@ -6,7 +6,7 @@ import {
   Register,
   Login,
   Profile,
-  IncomingOrderHistory,
+  SellerDashboard,
   ManageProduct,
   AddProduct,
   ManageVoucher,
@@ -50,25 +50,25 @@ function AppRoutes() {
             <Route
               path={PAGE_ROUTE_PATH.PROFILE.PROFILE}
               element={<Profile />}
+            />{" "}
+            <Route
+              path={PAGE_ROUTE_PATH.SELLER.SELLER_DASHBOARD}
+              element={<SellerDashboard />}
             />
             <Route
-              path={PAGE_ROUTE_PATH.PROFILE.INCOMING_ORDER_HISTORY}
-              element={<IncomingOrderHistory />}
-            />
-            <Route
-              path={PAGE_ROUTE_PATH.PROFILE.MANAGE_PRODUCT}
+              path={PAGE_ROUTE_PATH.SELLER.MANAGE_PRODUCT}
               element={<ManageProduct />}
             />
             <Route
-              path={PAGE_ROUTE_PATH.PROFILE.ADD_PRODUCT}
+              path={PAGE_ROUTE_PATH.SELLER.ADD_PRODUCT}
               element={<AddProduct />}
             />
             <Route
-              path={PAGE_ROUTE_PATH.PROFILE.MANAGE_VOUCHER}
+              path={PAGE_ROUTE_PATH.SELLER.MANAGE_VOUCHER}
               element={<ManageVoucher />}
             />
             <Route
-              path={PAGE_ROUTE_PATH.PROFILE.ADD_VOUCHER}
+              path={PAGE_ROUTE_PATH.SELLER.ADD_VOUCHER}
               element={<AddVoucher />}
             />
             <Route

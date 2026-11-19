@@ -70,10 +70,10 @@ function groupItemsByStore(items: CartItem[]): StoreGroup[] {
 
 function Cart() {
   const navigate = useNavigate();
-
   const { request } = useApi();
   const { isAuthenticated } = useAuth();
   const { handleOpenModalAlert } = useModal();
+
   const [cartId, setCartId] = useState<number | null>(null);
   const [items, setItems] = useState<CartItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
