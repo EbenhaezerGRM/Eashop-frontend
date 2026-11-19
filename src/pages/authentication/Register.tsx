@@ -1,6 +1,12 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router";
-import { INIT_FIELD, API_ACTION, PAGE_ROUTE_PATH } from "../../../config";
+import {
+  INIT_FIELD,
+  API_ACTION,
+  PAGE_ROUTE_PATH,
+  MODAL_TITLE,
+  MESSAGE,
+} from "../../../config";
 import { Button, InputText } from "../../components/custom";
 import { useModal } from "../../hooks/useModal";
 import { useApi } from "../../api/useApi";
@@ -149,20 +155,24 @@ function Register() {
       method: "POST",
       endpoint: API_ACTION.AUTHENTICATION.REGISTER,
       payload,
+      showModal: false,
     });
 
-    if (!response) {
-      return;
+    if (response.success) {
+      handleOpenModalAlert({
+        title: MODAL_TITLE.REGISTER_SUCCESS,
+        message: response.data.message || MESSAGE.REGISTER_SUCCESS,
+      });
+
+      navigate(PAGE_ROUTE_PATH.AUTHENTICATION.LOGIN);
+    } else {
+      handleOpenModalAlert({
+        title: MODAL_TITLE.REGISTER_FAILED,
+        message: response.data.message || MESSAGE.REGISTER_FAILED,
+      });
     }
 
-    handleOpenModalAlert({
-      title: "Registration Successful",
-      message:
-        response.data?.message ||
-        "Your account has been successfully created. Please login.",
-    });
-
-    navigate(PAGE_ROUTE_PATH.LOGIN);
+    return;
   };
 
   return (
@@ -287,7 +297,7 @@ function Register() {
               Already have an account?{" "}
             </span>
             <Link
-              to={PAGE_ROUTE_PATH.LOGIN}
+              to={PAGE_ROUTE_PATH.AUTHENTICATION.LOGIN}
               className="font-medium text-primary-text underline-offset-4 hover:underline"
             >
               Login

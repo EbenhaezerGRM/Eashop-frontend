@@ -21,7 +21,7 @@ function NavigationBar() {
     }
 
     navigate(
-      `${PAGE_ROUTE_PATH.SEARCH_PRODUCT}?search=${encodeURIComponent(query)}`,
+      `${PAGE_ROUTE_PATH.PRODUCT.SEARCH_PRODUCT}?search=${encodeURIComponent(query)}`,
     );
 
     setIsMobileSearchOpen(false);
@@ -81,7 +81,7 @@ function NavigationBar() {
           </button>
 
           <Link
-            to={PAGE_ROUTE_PATH.CART}
+            to={PAGE_ROUTE_PATH.PAYMENT_PROCESS.CART}
             aria-label="Shopping cart"
             className="
               flex h-10 w-10 items-center justify-center
@@ -95,7 +95,7 @@ function NavigationBar() {
           </Link>
 
           <Link
-            to={PAGE_ROUTE_PATH.PROFILE}
+            to={PAGE_ROUTE_PATH.PROFILE.PROFILE}
             aria-label="Profile"
             className="
               flex h-10 w-10 items-center justify-center

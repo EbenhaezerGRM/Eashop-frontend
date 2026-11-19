@@ -130,7 +130,7 @@ function Cart() {
   };
 
   const handleCheckout = () => {
-    navigate(PAGE_ROUTE_PATH.CHECKOUT);
+    navigate(PAGE_ROUTE_PATH.PAYMENT_PROCESS.CHECKOUT);
   };
 
   if (items.length === 0) {
@@ -258,8 +258,8 @@ function Cart() {
                               </div>
 
                               <Link
-                                // to={`${PAGE_ROUTE_PATH.PRODUCT_DETAIL}?id=${item.id}`}
-                                to={PAGE_ROUTE_PATH.PRODUCT_DETAIL}
+                                // to={`${PAGE_ROUTE_PATH.PRODUCT.PRODUCT_DETAIL}?id=${item.id}`}
+                                to={PAGE_ROUTE_PATH.PRODUCT.PRODUCT_DETAIL}
                                 className="shrink-0"
                               >
                                 <img
@@ -272,8 +272,8 @@ function Cart() {
                               <div className="min-w-0 flex-1">
                                 <div className="flex flex-col gap-1">
                                   <Link
-                                    // to={`${PAGE_ROUTE_PATH.PRODUCT_DETAIL}?id=${item.id}`}
-                                    to={PAGE_ROUTE_PATH.PRODUCT_DETAIL}
+                                    // to={`${PAGE_ROUTE_PATH.PRODUCT.PRODUCT_DETAIL}?id=${item.id}`}
+                                    to={PAGE_ROUTE_PATH.PRODUCT.PRODUCT_DETAIL}
                                     className="line-clamp-2 text-sm font-semibold leading-5 text-primary-text hover:underline sm:text-base"
                                   >
                                     {item.name}

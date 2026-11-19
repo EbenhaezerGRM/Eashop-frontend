@@ -145,7 +145,7 @@ function AddProduct() {
 
       console.log("Add product payload:", payload);
 
-      navigate(PAGE_ROUTE_PATH.MANAGE_PRODUCT);
+      navigate(PAGE_ROUTE_PATH.PROFILE.MANAGE_PRODUCT);
     } catch (error) {
       console.error("Add product failed:", error);
     } finally {
@@ -154,7 +154,7 @@ function AddProduct() {
   };
 
   const onClickCancel = () => {
-    navigate(PAGE_ROUTE_PATH.MANAGE_PRODUCT);
+    navigate(PAGE_ROUTE_PATH.PROFILE.MANAGE_PRODUCT);
   };
 
   return (

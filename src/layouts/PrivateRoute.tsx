@@ -18,7 +18,11 @@ function PrivateRoute() {
 
   if (!isAuthenticated) {
     return (
-      <Navigate to={PAGE_ROUTE_PATH.LOGIN} replace state={{ from: location }} />
+      <Navigate
+        to={PAGE_ROUTE_PATH.AUTHENTICATION.LOGIN}
+        replace
+        state={{ from: location }}
+      />
     );
   }
 

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router";
 import { ArrowUpDown, SearchX } from "lucide-react";
-import { API_ACTION, PAGE_ROUTE_PATH } from "../../../config";
+import { API_ACTION, MESSAGE, MODAL_TITLE } from "../../../config";
 import {
   Button,
   InputSelect,
@@ -10,6 +10,7 @@ import {
 } from "../../components/custom";
 import { heroImage } from "../../assets";
 import { useApi } from "../../api/useApi";
+import { useModal } from "../../hooks/useModal";
 
 const sortOptions = [
   { label: "Price: Lowest to Highest", value: "price-asc" },
@@ -25,6 +26,7 @@ function SearchProduct() {
   const [products, setProducts] = useState<Product[]>([]);
 
   const { request } = useApi();
+  const { handleOpenModalAlert } = useModal();
 
   useEffect(() => {
     let isActive = true;
@@ -40,12 +42,18 @@ function SearchProduct() {
         method: "GET",
         endpoint,
         payload: {},
+        showModal: false,
       });
 
       if (!isActive) return;
 
       if (response) {
         setProducts(response.data || []);
+      } else {
+        handleOpenModalAlert({
+          title: MODAL_TITLE.FAILED,
+          message: MESSAGE.RETREVE_DATA_FAILED,
+        });
       }
     };
 

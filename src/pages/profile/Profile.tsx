@@ -43,19 +43,19 @@ const shopMenus = [
   {
     label: "Order",
     description: "Manage incoming orders",
-    path: PAGE_ROUTE_PATH.INCOMING_ORDER_HISTORY,
+    path: PAGE_ROUTE_PATH.PROFILE.INCOMING_ORDER_HISTORY,
     icon: ClipboardList,
   },
   {
     label: "Product",
     description: "Manage your products",
-    path: PAGE_ROUTE_PATH.MANAGE_PRODUCT,
+    path: PAGE_ROUTE_PATH.PROFILE.MANAGE_PRODUCT,
     icon: Package,
   },
   {
     label: "Voucher",
     description: "Manage your vouchers",
-    path: PAGE_ROUTE_PATH.MANAGE_VOUCHER,
+    path: PAGE_ROUTE_PATH.PROFILE.MANAGE_VOUCHER,
     icon: Ticket,
   },
 ];
@@ -84,7 +84,7 @@ function Profile() {
   const handleClickLogout = () => {
     handleLogout();
 
-    navigate(PAGE_ROUTE_PATH.LOGIN, {
+    navigate(PAGE_ROUTE_PATH.AUTHENTICATION.LOGIN, {
       replace: true,
     });
   };

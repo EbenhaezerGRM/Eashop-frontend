@@ -7,7 +7,13 @@ import {
   Sparkles,
   Truck,
 } from "lucide-react";
-import { CATEGORY, API_ACTION } from "../../../config";
+import {
+  CATEGORY,
+  API_ACTION,
+  PAGE_ROUTE_PATH,
+  MESSAGE,
+  MODAL_TITLE,
+} from "../../../config";
 import { useApi } from "../../api/useApi";
 import {
   CategoryPills,
@@ -15,8 +21,9 @@ import {
   type Product,
 } from "../../components/custom";
 import { promoImage, heroImage } from "../../assets";
-
-const categoryPills = CATEGORY;
+import { useLocation, useNavigate } from "react-router";
+import { useAuth } from "../../contexts/AuthContext";
+import { useModal } from "../../hooks/useModal";
 
 const benefits = [
   {
@@ -85,17 +92,29 @@ function Home() {
   const heroRef = useRef<HTMLDivElement>(null);
   const [showQuickFilter, setShowQuickFilter] = useState(false);
   const [products, setProducts] = useState<Product[]>([]);
+
+  const navigate = useNavigate();
+  const location = useLocation();
+
   const { request } = useApi();
+  const { handleOpenModalAlert } = useModal();
+  const { isAuthenticated } = useAuth();
 
   const retrieveProductList = useCallback(async () => {
     const response = await request({
       method: "GET",
       endpoint: API_ACTION.PRODUCT.GET_PRODUCT_LIST,
       payload: {},
+      showModal: false,
     });
 
     if (response) {
       setProducts(response.data || []);
+    } else {
+      handleOpenModalAlert({
+        title: MODAL_TITLE.FAILED,
+        message: MESSAGE.RETREVE_DATA_FAILED,
+      });
     }
   }, [request]);
 
@@ -121,9 +140,38 @@ function Home() {
     return () => observer.disconnect();
   }, []);
 
-  const handleAddToCart = (product: Product) => {
-    // Implement the logic to add the product to the cart
-    console.log("Adding product to cart:", product);
+  const handleAddToCart = async (product: Product) => {
+    if (!isAuthenticated) {
+      navigate(PAGE_ROUTE_PATH.AUTHENTICATION.LOGIN, {
+        state: {
+          from: location,
+        },
+      });
+
+      return;
+    }
+
+    const response = await request({
+      method: "POST",
+      endpoint: API_ACTION.CART.ADD_ITEM,
+      payload: {
+        productId: product.id,
+        quantity: 1,
+      },
+      // showModal: false,
+    });
+
+    if (response.success) {
+      handleOpenModalAlert({
+        title: MODAL_TITLE.SUCCESS,
+        message: response.message,
+      });
+    } else {
+      handleOpenModalAlert({
+        title: MODAL_TITLE.FAILED,
+        message: response.message,
+      });
+    }
   };
 
   return (
@@ -134,7 +182,7 @@ function Home() {
         }`}
       >
         <div className="mx-auto w-[calc(100%-32px)] max-w-7xl py-3">
-          <CategoryPills items={categoryPills} />
+          <CategoryPills items={CATEGORY} />
         </div>
       </div>
 
@@ -148,7 +196,7 @@ function Home() {
           />
           <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-background to-transparent" />
           <div className="relative z-10 mx-auto -mt-8 w-[calc(100%-32px)] max-w-7xl">
-            <CategoryPills items={categoryPills} />
+            <CategoryPills items={CATEGORY} />
           </div>
         </section>
 

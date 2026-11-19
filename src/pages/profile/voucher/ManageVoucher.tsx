@@ -68,7 +68,7 @@ function ManageVoucher() {
   return (
     <div className="mx-auto w-[calc(100%-32px)] max-w-4xl py-10">
       <Link
-        to={PAGE_ROUTE_PATH.PROFILE}
+        to={PAGE_ROUTE_PATH.PROFILE.PROFILE}
         className="inline-flex items-center gap-1.5 text-sm text-primary-text/70 transition-colors hover:text-primary-text"
       >
         <ArrowLeft className="h-4 w-4" />
@@ -131,7 +131,7 @@ function ManageVoucher() {
         variant="bold"
         fullWidth
         className="mt-6"
-        onClick={() => navigate(PAGE_ROUTE_PATH.ADD_VOUCHER)}
+        onClick={() => navigate(PAGE_ROUTE_PATH.PROFILE.ADD_VOUCHER)}
       >
         Add Voucher
       </Button>

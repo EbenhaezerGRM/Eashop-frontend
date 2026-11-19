@@ -23,7 +23,10 @@ interface ProductCardProps {
 
 function ProductCard({
   product,
-  to = PAGE_ROUTE_PATH.PRODUCT_DETAIL.replace(":id", String(product.id)),
+  to = PAGE_ROUTE_PATH.PRODUCT.PRODUCT_DETAIL.replace(
+    ":id",
+    String(product.id),
+  ),
   showAddToCart = false,
   onAddToCart,
 }: ProductCardProps) {

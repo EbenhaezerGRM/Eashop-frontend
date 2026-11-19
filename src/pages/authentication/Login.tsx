@@ -1,6 +1,12 @@
 import { useState } from "react";
 import { Link, useNavigate, useLocation } from "react-router";
-import { INIT_FIELD, API_ACTION, PAGE_ROUTE_PATH } from "../../../config";
+import {
+  INIT_FIELD,
+  API_ACTION,
+  PAGE_ROUTE_PATH,
+  MODAL_TITLE,
+  MESSAGE,
+} from "../../../config";
 import { Button, InputText } from "../../components/custom";
 import { useModal } from "../../hooks/useModal";
 import { useAuth } from "../../contexts/AuthContext";
@@ -82,16 +88,22 @@ function LoginPage() {
       method: "POST",
       endpoint: API_ACTION.AUTHENTICATION.LOGIN,
       payload,
+      showModal: false,
     });
 
-    if (!response) return;
+    if (!response.success) {
+      handleOpenModalAlert({
+        title: MODAL_TITLE.LOGIN_FAILED,
+        message: MESSAGE.LOGIN_FAILED,
+      });
+    }
 
     const loginData = response.data;
 
     if (!loginData?.accessToken) {
       handleOpenModalAlert({
-        title: "Login Failed",
-        message: "Access token was not found in login response.",
+        title: MODAL_TITLE.LOGIN_FAILED,
+        message: MESSAGE.TOKEN_NOT_FOUND,
       });
 
       return;
@@ -123,7 +135,6 @@ function LoginPage() {
             error={form.email.statusErr}
             errorMessage={form.email.message}
             onChange={handleChangeForm}
-            maxLength={50}
             mandatory
           />
           <div className="relative">
@@ -135,7 +146,6 @@ function LoginPage() {
               error={form.password.statusErr}
               errorMessage={form.password.message}
               onChange={handleChangeForm}
-              maxLength={15}
               mandatory
             />
           </div>
@@ -144,7 +154,7 @@ function LoginPage() {
         <div className="mt-8 text-center text-sm">
           <span className="text-primary-text/70">Don't have an account? </span>
           <Link
-            to={PAGE_ROUTE_PATH.REGISTER}
+            to={PAGE_ROUTE_PATH.AUTHENTICATION.REGISTER}
             className="font-medium text-primary-text underline-offset-4 hover:underline"
           >
             Register

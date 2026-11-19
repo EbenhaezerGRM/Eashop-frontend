@@ -399,7 +399,7 @@ function Checkout() {
       grandTotal,
     });
 
-    navigate(PAGE_ROUTE_PATH.PAYMENT_SUCCESS);
+    navigate(PAGE_ROUTE_PATH.PAYMENT_PROCESS.PAYMENT_SUCCESS);
   };
 
   const currentVouchers =
@@ -423,7 +423,7 @@ function Checkout() {
     <div className="min-h-screen bg-background pb-10">
       <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
         <Link
-          to={PAGE_ROUTE_PATH.CART}
+          to={PAGE_ROUTE_PATH.PAYMENT_PROCESS.CART}
           className="inline-flex items-center gap-1.5 text-sm text-primary-text/70 transition-colors hover:text-primary-text"
         >
           <ArrowLeft className="h-4 w-4" />

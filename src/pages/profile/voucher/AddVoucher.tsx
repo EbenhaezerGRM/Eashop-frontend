@@ -290,7 +290,7 @@ function AddVoucher() {
       // API Add Voucher akan ditambahkan di sini.
       // Pastikan backend juga mengecek kode voucher harus unik.
 
-      navigate(PAGE_ROUTE_PATH.MANAGE_VOUCHER);
+      navigate(PAGE_ROUTE_PATH.PROFILE.MANAGE_VOUCHER);
     } catch (error) {
       console.error("Add voucher failed:", error);
     } finally {
@@ -299,7 +299,7 @@ function AddVoucher() {
   };
 
   const onClickCancel = () => {
-    navigate(PAGE_ROUTE_PATH.MANAGE_VOUCHER);
+    navigate(PAGE_ROUTE_PATH.PROFILE.MANAGE_VOUCHER);
   };
 
   return (

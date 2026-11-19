@@ -37,12 +37,12 @@ export function useApi() {
         if (response?.success === false) {
           if (showModal) {
             handleOpenModalAlert({
-              title: MODAL_TITLE.INFORMATION,
+              title: MODAL_TITLE.FAILED,
               message: response?.message || MESSAGE.DEFAULT_ERROR,
             });
           }
 
-          return null;
+          return response;
         }
 
         return response;
@@ -52,24 +52,24 @@ export function useApi() {
         const statusCode = error?.response?.status;
         const responseMessage = error?.response?.data?.message;
 
-        let title = MODAL_TITLE.ERROR;
+        let title = MODAL_TITLE.DEFAULT_ERROR;
         let message = responseMessage || MESSAGE.DEFAULT_ERROR;
 
         if (statusCode === RESULT_STATUS.UNAUTHORIZED) {
           title = MODAL_TITLE.UNAUTHORIZED;
           message = responseMessage || MESSAGE.UNAUTHORIZED;
         } else if (statusCode === RESULT_STATUS.FORBIDDEN) {
-          title = MODAL_TITLE.ACCESS_DENIED;
+          title = MODAL_TITLE.FORBIDDEN;
           message = responseMessage || MESSAGE.FORBIDDEN;
         } else if (statusCode === RESULT_STATUS.NOT_FOUND) {
           title = MODAL_TITLE.NOT_FOUND;
           message = responseMessage || MESSAGE.NOT_FOUND;
         } else if (statusCode >= RESULT_STATUS.SERVER_ERROR) {
           title = MODAL_TITLE.SERVER_ERROR;
-          message = responseMessage || MESSAGE.DEFAULT_ERROR;
+          message = responseMessage || MESSAGE.SERVER_ERROR;
         } else if (!error?.response) {
-          title = MODAL_TITLE.CONNECTION_ERROR;
-          message = MESSAGE.CONNECTION_ERROR;
+          title = MODAL_TITLE.DEFAULT_ERROR;
+          message = MESSAGE.DEFAULT_ERROR;
         }
 
         if (showModal) {

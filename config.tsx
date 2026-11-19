@@ -4,12 +4,10 @@ export const APP_VERSION = 1;
 export const APP_VERSION_NAME = import.meta.env.VITE_APP_VERSION || "1.0.0";
 export const APP_BUILD_NAME =
   import.meta.env.VITE_APP_BUILD_NAME || "development";
-
 export const IS_DEBUG_SESSION = APP_BUILD_NAME === "development";
 export const IS_DEBUG = IS_DEBUG_SESSION;
 export const APPLICATION_HOST = import.meta.env.VITE_API_URL;
 
-//API
 export const API_ACTION = {
   AUTHENTICATION: {
     REGISTER: "/auth/register",
@@ -24,47 +22,65 @@ export const API_ACTION = {
   },
 
   CART: {
+    GET_MY_CART: "carts/me",
     ADD_ITEM: "carts/add-item",
   },
 };
 
-// Routes
 export const PAGE_ROUTE_PATH = {
-  //Authentication
-  REGISTER: "/register",
-  LOGIN: "/login",
+  AUTHENTICATION: {
+    REGISTER: "/register",
+    LOGIN: "/login",
+  },
 
-  //Profile
-  PROFILE: "/Profile",
-  INCOMING_ORDER_HISTORY: "/Profile/IncomingOrderHistory",
+  PROFILE: {
+    PROFILE: "/Profile",
+    INCOMING_ORDER_HISTORY: "/Profile/IncomingOrderHistory",
 
-  //Profile - Product
-  MANAGE_PRODUCT: "/Profile/ManageProduct",
-  ADD_PRODUCT: "/Profile/AddProduct",
+    MANAGE_PRODUCT: "/Profile/ManageProduct",
+    ADD_PRODUCT: "/Profile/AddProduct",
 
-  //Profile - Voucher
-  MANAGE_VOUCHER: "/Profile/ManageVoucher",
-  ADD_VOUCHER: "/Profile/AddVoucher",
+    MANAGE_VOUCHER: "/Profile/ManageVoucher",
+    ADD_VOUCHER: "/Profile/AddVoucher",
+  },
 
   //Home Public
   HOME: "/",
 
-  //Product
-  SEARCH_PRODUCT: "/Product",
-  PRODUCT_DETAIL: "/Product/Detail/:id",
+  PRODUCT: {
+    SEARCH_PRODUCT: "/Product",
+    PRODUCT_DETAIL: "/Product/Detail/:id",
+  },
 
-  //Payment Process
-  CART: "/Cart",
-  CHECKOUT: "/Checkout",
-  PAYMENT_SUCCESS: "/PaymentSuccess",
+  PAYMENT_PROCESS: {
+    CART: "/Cart",
+    CHECKOUT: "/Checkout",
+    PAYMENT_SUCCESS: "/PaymentSuccess",
+  },
 };
 
-//Validation & application messages
 export const MESSAGE = {
-  // General validation
+  //HTTP response status codes
+  UNAUTHORIZED: "Your session has expired. Please login again.",
+  NOT_FOUND: "The requested resource was not found.",
+  FORBIDDEN: "You do not have permission to access this resource.",
+  SERVER_ERROR: "An unexpected error occurred on the server.",
+  DEFAULT_ERROR: "Something went wrong. Please try again later.",
+
+  //Authentication
+  REGISTER_SUCCESS: "Your account has been successfully created. Please login.",
+  REGISTER_FAILED: "Email registration failed.",
+  LOGIN_SUCCESS: "You have successfully logged in.",
+  LOGIN_FAILED: "Invalid email or password. Please try again",
+  TOKEN_NOT_FOUND: "Access token was not found.",
+
+  //Required field validation
   REQUIRED: "This field is required",
+
+  //Number validation
   INVALID_NUMBER: "Please enter a valid number",
 
+  //Length validation
   MIN_LENGTH: (minLength: number) =>
     `Minimum length is ${minLength} characters`,
   MAX_LENGTH: (maxLength: number) =>
@@ -78,40 +94,48 @@ export const MESSAGE = {
   MIN_PRICE: (min: number) => `Minimum price is ${formatPrice(min)}`,
   MAX_PRICE: (max: number) => `Maximum price is ${formatPrice(max)}`,
 
-  //Authentication validation
+  //Email validation
   INVALID_EMAIL: "Please enter a valid email address",
-  PASSWORD_CONFIRMATION: "Password confirmation does not match",
 
-  //Authentication responses
-  REGISTER_FAILED: "Email is already registered",
-  LOGIN_FAILED: "Invalid email or password. Please try again",
+  //API responses
+  RETRIEVE_DATA_SUCCESS: "Data retrieved successfully.",
+  RETREVE_DATA_FAILED: "Failed to retrieve data.",
 
-  //API & HTTP error responses
-  DEFAULT_ERROR: "Something went wrong. Please try again later.",
-  UNAUTHORIZED: "Your session has expired. Please login again.",
-  FORBIDDEN: "You do not have permission to access this resource.",
-  NOT_FOUND: "The requested resource was not found.",
-  CONNECTION_ERROR:
-    "Unable to connect to the server. Please check your internet connection.",
+  ADD_PRODUCT_SUCCESS: "Product added successfully.",
+  ADD_PRODUCT_FAILED: "Failed to add product.",
+
+  UPDATE_PRODUCT_SUCCESS: "Product updated successfully.",
+  UPDATE_PRODUCT_FAILED: "Failed to update product.",
+
+  DELETE_PRODUCT_SUCCESS: "Product deleted successfully.",
+  DELETE_PRODUCT_FAILED: "Failed to delete product.",
+
+  STOCK_LIMIT_REACHED:
+    "You have reached the maximum available quantity for this product.",
 };
 
-//Modal titles
 export const MODAL_TITLE = {
-  //General & API
-  INFORMATION: "Information",
-  ERROR: "Error",
+  //HTTP response status codes
   UNAUTHORIZED: "Unauthorized",
-  ACCESS_DENIED: "Access Denied",
   NOT_FOUND: "Not Found",
+  FORBIDDEN: "Access Denied",
   SERVER_ERROR: "Server Error",
-  CONNECTION_ERROR: "Connection Error",
+  DEFAULT_ERROR: "Error",
 
   //Authentication
+  REGISTER_SUCCESS: "Register Success",
   REGISTER_FAILED: "Register Failed",
+  LOGIN_SUCCESS: "Login Success",
   LOGIN_FAILED: "Login Failed",
+
+  //General
+  INFORMATION: "Information",
+  SUCCESS: "Success",
+  FAILED: "Failed",
+
+  STOCK_LIMIT_REACHED: "Stock Limit Reached",
 };
 
-//HTTP response status codes
 export const RESULT_STATUS = {
   OK: 200,
   UNAUTHORIZED: 401,
@@ -120,7 +144,6 @@ export const RESULT_STATUS = {
   SERVER_ERROR: 500,
 };
 
-//Initial form field values
 export const INIT_FIELD = {
   inputText: {
     value: "",
@@ -135,7 +158,6 @@ export const INIT_FIELD = {
   },
 };
 
-//Product categories
 export const CATEGORY = [
   "Fashion",
   "Accessories",
