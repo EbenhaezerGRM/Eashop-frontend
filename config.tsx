@@ -24,6 +24,12 @@ export const API_ACTION = {
   CART: {
     GET_MY_CART: "carts/me",
     ADD_ITEM: "carts/add-item",
+    UPDATE_ITEM: "carts/update-item",
+    DELETE_ITEM: "carts/delete-item",
+  },
+
+  CHECKOUT: {
+    GET_CHECKOUT_PREVIEW: "checkout/preview",
   },
 };
 

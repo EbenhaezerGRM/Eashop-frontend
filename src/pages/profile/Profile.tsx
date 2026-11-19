@@ -64,21 +64,16 @@ function Profile() {
   const navigate = useNavigate();
   const { user, handleLogout } = useAuth();
 
-  const defaultAddress =
-    user?.addresses?.find((address) => address.isDefault) ??
-    user?.addresses?.[0];
-
   const initial = user?.name?.trim().charAt(0).toUpperCase() || "?";
-  const formattedAddress = defaultAddress
+  const address = user?.addresses?.[0];
+  const formattedAddress = address
     ? [
-        defaultAddress.street,
-        defaultAddress.district,
-        defaultAddress.city,
-        defaultAddress.province,
-        defaultAddress.postalCode,
-      ]
-        .filter(Boolean)
-        .join(", ")
+        address.street,
+        address.district,
+        address.city,
+        address.province,
+        address.postalCode,
+      ].join(", ")
     : "No address available";
 
   const handleClickLogout = () => {
@@ -141,8 +136,8 @@ function Profile() {
             <div className="min-w-0">
               <p className="text-xs text-primary-text/60">Address</p>
               <p className="text-sm font-medium leading-relaxed text-primary-text">
-                {defaultAddress?.recipientName && (
-                  <span className="block">{defaultAddress.recipientName}</span>
+                {address?.recipientName && (
+                  <span className="block">{address.recipientName}</span>
                 )}
                 {formattedAddress}
               </p>

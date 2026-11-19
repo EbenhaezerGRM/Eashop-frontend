@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import {
   ArrowLeft,
@@ -7,7 +7,7 @@ import {
   Store,
   TicketPercent,
 } from "lucide-react";
-import { PAGE_ROUTE_PATH } from "../../../config";
+import { API_ACTION, PAGE_ROUTE_PATH } from "../../../config";
 import {
   Accordion,
   Button,
@@ -16,20 +16,26 @@ import {
   RadioButton,
 } from "../../components/custom";
 import { shopBag } from "../../assets";
+import { useApi } from "../../api/useApi";
+import { useAuth } from "../../contexts/AuthContext";
 
 interface CartItem {
-  id: string;
-  storeId: string;
-  storeName: string;
+  sellerId: number;
+  productId: number;
   name: string;
-  image: string;
-  quantity: number;
+  description: string;
+  category: string;
   price: number;
+  quantity: number;
+  availableStock: number;
+  remainingStock: number;
+  subtotal: number;
+  image: string;
 }
 
 interface Voucher {
-  id: string;
-  storeId?: string;
+  id: number;
+  storeId?: number;
   title: string;
   description: string;
   type: "percent" | "fixed";
@@ -43,6 +49,7 @@ interface DeliveryOption {
   name: string;
   estimate: string;
   fee: number;
+  shippingServiceType: "REGULAR" | "TRUCKING" | "INSTANT" | "SAME_DAY";
 }
 
 interface PaymentOption {
@@ -52,104 +59,90 @@ interface PaymentOption {
 }
 
 interface StoreGroup {
-  storeId: string;
+  storeId: number;
   storeName: string;
+  sellerId: number;
   items: CartItem[];
+  subtotal: number;
 }
 
-const address = {
-  name: "Budi Santoso",
-  phone: "0812-3456-7890",
-  detail:
-    "Jl. Kemang Pratama Raya No. 12, Bekasi Selatan, Kota Bekasi, Jawa Barat 17148",
-};
+interface CheckoutPreview {
+  subtotal: number;
+  productDiscount: number;
+  shippingCost: number;
+  shippingDiscount: number;
+  totalPayable: number;
+}
 
-const items: CartItem[] = [
-  {
-    id: "p1",
-    storeId: "store-beauty",
-    storeName: "Eashop Beauty Store",
-    name: "Kaos Oversize Cotton",
-    image: shopBag,
-    quantity: 2,
-    price: 149000,
-  },
-  {
-    id: "p2",
-    storeId: "store-beauty",
-    storeName: "Eashop Beauty Store",
-    name: "Celana Chino Slim Fit",
-    image: shopBag,
-    quantity: 1,
-    price: 289000,
-  },
-  {
-    id: "p3",
-    storeId: "store-fashion",
-    storeName: "Eashop Fashion Store",
-    name: "Tote Bag Canvas",
-    image: shopBag,
-    quantity: 1,
-    price: 99000,
-  },
-];
+interface CartResponse {
+  cartId: number;
+  userId: number;
+  items: CartItem[];
+  total: number;
+}
+
+// =====================================================
+// DUMMY VOUCHERS
+// ID voucher ini sementara.
+// Nantinya diganti dengan ID promo dari API backend.
+// =====================================================
 
 const storeVouchers: Voucher[] = [
   {
-    id: "store-v1",
-    storeId: "store-beauty",
-    title: "10% Discount Beauty Store",
-    description: "Maks. potongan Rp50.000 • Min. belanja Rp200.000",
+    id: 1,
+    storeId: 0,
+    title: "Voucher Seller #0",
+    description: "Voucher untuk produk Seller #0",
+    type: "fixed",
+    value: 25000,
+    minSpend: 0,
+  },
+  {
+    id: 2,
+    storeId: 1,
+    title: "10% Discount Seller #1",
+    description: "Maks. potongan Rp50.000",
     type: "percent",
     value: 10,
     maxDiscount: 50000,
-    minSpend: 200000,
+    minSpend: 0,
   },
   {
-    id: "store-v2",
-    storeId: "store-beauty",
-    title: "Rp25.000 Discount",
-    description: "Min. belanja Rp300.000",
+    id: 3,
+    storeId: 1,
+    title: "Rp25.000 Discount Seller #1",
+    description: "Voucher Seller #1",
     type: "fixed",
     value: 25000,
-    minSpend: 300000,
-  },
-  {
-    id: "store-v3",
-    storeId: "store-fashion",
-    title: "Rp15.000 Discount Fashion",
-    description: "Min. belanja Rp100.000",
-    type: "fixed",
-    value: 15000,
-    minSpend: 100000,
+    minSpend: 0,
   },
 ];
 
 const platformVouchers: Voucher[] = [
   {
-    id: "platform-v1",
+    id: 4,
     title: "10% Discount Platform",
-    description: "Max. discount Rp. 50,000 • Min. spend Rp. 200,000",
+    description: "Maks. discount Rp50.000",
     type: "percent",
     value: 10,
     maxDiscount: 50000,
-    minSpend: 200000,
+    minSpend: 0,
   },
   {
-    id: "platform-v2",
+    id: 5,
     title: "Rp30.000 Discount Platform",
-    description: "Min. spend Rp. 300,000",
+    description: "Voucher dari Eashop",
     type: "fixed",
     value: 30000,
-    minSpend: 300000,
+    minSpend: 0,
   },
   {
-    id: "platform-v3",
+    id: 6,
     title: "Rp75.000 Discount Platform",
-    description: "Min. spend Rp. 1,000,000",
+    description: "Voucher dari Eashop",
     type: "fixed",
     value: 75000,
-    minSpend: 1000000,
+    minSpend: 0,
   },
 ];
 
@@ -158,19 +151,29 @@ const deliveryOptions: DeliveryOption[] = [
     id: "reg",
     name: "Reguler",
     estimate: "Tiba 3–5 hari",
-    fee: 15000,
+    fee: 19000,
+    shippingServiceType: "REGULAR",
   },
   {
-    id: "exp",
-    name: "Express",
-    estimate: "Tiba 1–2 hari",
-    fee: 30000,
+    id: "trucking",
+    name: "Trucking",
+    estimate: "Pengiriman barang besar",
+    fee: 25000,
+    shippingServiceType: "TRUCKING",
   },
   {
     id: "same",
     name: "Same Day",
     estimate: "Tiba hari ini",
-    fee: 45000,
+    fee: 60000,
+    shippingServiceType: "SAME_DAY",
+  },
+  {
+    id: "instant",
+    name: "Instant",
+    estimate: "Tiba dalam beberapa jam",
+    fee: 90000,
+    shippingServiceType: "INSTANT",
   },
 ];
 
@@ -204,37 +207,27 @@ const formatPrice = (value: number) =>
     maximumFractionDigits: 0,
   }).format(value);
 
-const calcVoucherDiscount = (voucher: Voucher, subtotal: number) => {
-  if (subtotal < voucher.minSpend) {
-    return 0;
-  }
-
-  if (voucher.type === "fixed") {
-    return voucher.value;
-  }
-
-  const percentValue = (subtotal * voucher.value) / 100;
-
-  return Math.min(percentValue, voucher.maxDiscount ?? percentValue);
-};
-
+//Group items by store
 const groupItemsByStore = (cartItems: CartItem[]): StoreGroup[] => {
   const groups: StoreGroup[] = [];
 
   cartItems.forEach((item) => {
-    const existingStore = groups.find(
-      (group) => group.storeId === item.storeId,
-    );
+    const sellerId = item.sellerId ?? 0;
+
+    const existingStore = groups.find((group) => group.sellerId === sellerId);
 
     if (existingStore) {
       existingStore.items.push(item);
+      existingStore.subtotal += item.subtotal;
       return;
     }
 
     groups.push({
-      storeId: item.storeId,
-      storeName: item.storeName,
+      sellerId,
+      storeId: sellerId,
+      storeName: `Seller #${sellerId}`,
       items: [item],
+      subtotal: item.subtotal,
     });
   });
 
@@ -243,114 +236,220 @@ const groupItemsByStore = (cartItems: CartItem[]): StoreGroup[] => {
 
 function Checkout() {
   const navigate = useNavigate();
+  const { request } = useApi();
+  const { user, isAuthenticated } = useAuth();
 
+  const address = user?.addresses?.[0];
+  const formattedAddress = address
+    ? [
+        address.street,
+        address.district,
+        address.city,
+        address.province,
+        address.postalCode,
+      ].join(", ")
+    : "No address available";
+
+  //Cart state
+  const [cartId, setCartId] = useState<number | null>(null);
+  const [items, setItems] = useState<CartItem[]>([]);
+  const [cartLoading, setCartLoading] = useState(true);
+
+  //Voucher State
   const [appliedStoreVoucherIds, setAppliedStoreVoucherIds] = useState<
-    Record<string, string[]>
+    Record<number, number[]>
   >({});
 
-  const [draftStoreVoucherIds, setDraftStoreVoucherIds] = useState<string[]>(
+  const [draftStoreVoucherIds, setDraftStoreVoucherIds] = useState<number[]>(
     [],
   );
 
   const [appliedPlatformVoucherIds, setAppliedPlatformVoucherIds] = useState<
-    string[]
+    number[]
   >([]);
 
   const [draftPlatformVoucherIds, setDraftPlatformVoucherIds] = useState<
-    string[]
+    number[]
   >([]);
 
   const [voucherModalOpen, setVoucherModalOpen] = useState(false);
 
   const [voucherTarget, setVoucherTarget] = useState<{
     type: "store" | "platform";
-    storeId?: string;
+    storeId?: number;
   }>({
     type: "platform",
   });
 
+  //Deliivery & payment state
   const [deliveryId, setDeliveryId] = useState("reg");
-
   const [paymentId, setPaymentId] = useState("");
 
-  const storeGroups = useMemo(() => groupItemsByStore(items), []);
+  //Checkout preview state
+  const [previewLoading, setPreviewLoading] = useState(false);
+  const [paymentSummary, setPaymentSummary] = useState<CheckoutPreview>({
+    subtotal: 0,
+    productDiscount: 0,
+    shippingCost: 0,
+    shippingDiscount: 0,
+    totalPayable: 0,
+  });
 
-  const subtotal = useMemo(
-    () => items.reduce((sum, item) => sum + item.price * item.quantity, 0),
-    [],
-  );
+  //Get cart
+  const retrieveCart = useCallback(async () => {
+    setCartLoading(true);
 
-  const getStoreSubtotal = (storeId: string) => {
-    const store = storeGroups.find((group) => group.storeId === storeId);
+    try {
+      const response = await request({
+        method: "GET",
+        endpoint: API_ACTION.CART.GET_MY_CART,
+        showModal: false,
+      });
 
-    if (!store) {
-      return 0;
+      if (!response?.success) {
+        setCartId(null);
+        setItems([]);
+        return;
+      }
+
+      const cartData: CartResponse = response.data;
+
+      setCartId(cartData.cartId);
+
+      const mappedItems: CartItem[] = (cartData.items || []).map((item) => ({
+        ...item,
+        sellerId: item.sellerId ?? 0,
+        image: shopBag,
+      }));
+
+      setItems(mappedItems);
+    } catch (error) {
+      console.error("Failed to retrieve cart:", error);
+
+      setCartId(null);
+      setItems([]);
+    } finally {
+      setCartLoading(false);
+    }
+  }, [request]);
+
+  //Initialize checkout
+  useEffect(() => {
+    if (!isAuthenticated) {
+      navigate(PAGE_ROUTE_PATH.AUTHENTICATION.LOGIN);
+      return;
     }
 
-    return store.items.reduce(
-      (sum, item) => sum + item.price * item.quantity,
-      0,
-    );
+    retrieveCart();
+  }, [isAuthenticated, navigate, retrieveCart]);
+
+  //Group products
+  const storeGroups = useMemo(() => groupItemsByStore(items), [items]);
+
+  //Total quantity
+  const totalQuantity = useMemo(
+    () => items.reduce((total, item) => total + item.quantity, 0),
+    [items],
+  );
+
+  //Cart subtotal
+  const subtotal = useMemo(
+    () => items.reduce((total, item) => total + item.subtotal, 0),
+    [items],
+  );
+
+  //Get store subtotal
+  const getStoreSubtotal = (storeId: number) => {
+    const store = storeGroups.find((group) => group.storeId === storeId);
+
+    return store?.subtotal ?? 0;
   };
 
-  const storeDiscount = useMemo(() => {
-    return Object.entries(appliedStoreVoucherIds).reduce(
-      (total, [storeId, voucherIds]) => {
-        const storeSubtotal = getStoreSubtotal(storeId);
+  // Get promo Ids - Voucher toko + voucher platform
+  const promoIds = useMemo(() => {
+    const storePromoIds = Object.values(appliedStoreVoucherIds).flat();
 
-        const discount = storeVouchers
-          .filter((voucher) => voucherIds.includes(voucher.id))
-          .reduce(
-            (sum, voucher) => sum + calcVoucherDiscount(voucher, storeSubtotal),
-            0,
-          );
+    return [...new Set([...storePromoIds, ...appliedPlatformVoucherIds])];
+  }, [appliedStoreVoucherIds, appliedPlatformVoucherIds]);
 
-        return total + discount;
-      },
-      0,
-    );
-  }, [appliedStoreVoucherIds, storeGroups]);
+  //Selected delivery
+  const selectedDelivery = useMemo(
+    () => deliveryOptions.find((option) => option.id === deliveryId),
+    [deliveryId],
+  );
 
-  const platformDiscount = useMemo(() => {
-    const discount = platformVouchers
-      .filter((voucher) => appliedPlatformVoucherIds.includes(voucher.id))
-      .reduce(
-        (sum, voucher) => sum + calcVoucherDiscount(voucher, subtotal),
-        0,
-      );
+  //Checkout preview API
+  const retrieveCheckoutPreview = useCallback(async () => {
+    if (!cartId || !selectedDelivery) {
+      return;
+    }
 
-    return Math.min(discount, subtotal);
-  }, [appliedPlatformVoucherIds, subtotal]);
+    setPreviewLoading(true);
 
-  const totalDiscount = Math.min(storeDiscount + platformDiscount, subtotal);
+    try {
+      const response = await request({
+        method: "POST",
+        endpoint: API_ACTION.CHECKOUT.GET_CHECKOUT_PREVIEW,
+        payload: {
+          cartId,
+          promoIds,
+          shippingServiceType: selectedDelivery.shippingServiceType,
+        },
+        showModal: false,
+      });
 
-  const shippingFee =
-    deliveryOptions.find((option) => option.id === deliveryId)?.fee ?? 0;
+      if (!response?.success) {
+        return;
+      }
 
-  const grandTotal = subtotal - totalDiscount + shippingFee;
+      const data = response.data;
 
-  const openStoreVoucherModal = (storeId: string) => {
+      setPaymentSummary({
+        subtotal: data.subtotal ?? 0,
+        productDiscount: data.productDiscount ?? 0,
+        shippingCost: data.shipping?.shippingCost ?? 0,
+        shippingDiscount: data.shippingDiscount ?? 0,
+        totalPayable: data.totalPayable ?? 0,
+      });
+    } catch (error) {
+      console.error("Failed to retrieve checkout preview:", error);
+    } finally {
+      setPreviewLoading(false);
+    }
+  }, [cartId, promoIds, selectedDelivery, request]);
+
+  //Reload when promo or delivery changes
+  useEffect(() => {
+    if (!cartId || !selectedDelivery) {
+      return;
+    }
+
+    retrieveCheckoutPreview();
+  }, [cartId, promoIds, deliveryId, retrieveCheckoutPreview]);
+
+  //Open store voucher modal
+  const openStoreVoucherModal = (storeId: number) => {
     setVoucherTarget({
       type: "store",
       storeId,
     });
 
     setDraftStoreVoucherIds(appliedStoreVoucherIds[storeId] ?? []);
-
     setVoucherModalOpen(true);
   };
 
+  // Open platform voucher modal
   const openPlatformVoucherModal = () => {
     setVoucherTarget({
       type: "platform",
     });
 
     setDraftPlatformVoucherIds(appliedPlatformVoucherIds);
-
     setVoucherModalOpen(true);
   };
 
-  const toggleVoucher = (voucherId: string) => {
+  //Toggle voucher
+  const toggleVoucher = (voucherId: number) => {
     if (voucherTarget.type === "store") {
       setDraftStoreVoucherIds((prev) =>
         prev.includes(voucherId)
@@ -368,8 +467,9 @@ function Checkout() {
     );
   };
 
+  //Apply voucher
   const applyVouchers = () => {
-    if (voucherTarget.type === "store" && voucherTarget.storeId) {
+    if (voucherTarget.type === "store" && voucherTarget.storeId !== undefined) {
       setAppliedStoreVoucherIds((prev) => ({
         ...prev,
         [voucherTarget.storeId!]: draftStoreVoucherIds,
@@ -383,25 +483,20 @@ function Checkout() {
     setVoucherModalOpen(false);
   };
 
+  // PAY NOW - Masih dummy
   const handlePayNow = () => {
     console.log({
-      address,
-      items,
-      storeVouchers: appliedStoreVoucherIds,
-      platformVouchers: appliedPlatformVoucherIds,
-      deliveryId,
+      cartId,
+      promoIds,
+      shippingServiceType: selectedDelivery?.shippingServiceType,
       paymentId,
-      subtotal,
-      storeDiscount,
-      platformDiscount,
-      totalDiscount,
-      shippingFee,
-      grandTotal,
+      paymentSummary,
     });
 
     navigate(PAGE_ROUTE_PATH.PAYMENT_PROCESS.PAYMENT_SUCCESS);
   };
 
+  // Voucher modal data
   const currentVouchers =
     voucherTarget.type === "store"
       ? storeVouchers.filter(
@@ -415,9 +510,65 @@ function Checkout() {
       : draftPlatformVoucherIds;
 
   const currentVoucherSubtotal =
-    voucherTarget.type === "store" && voucherTarget.storeId
+    voucherTarget.type === "store" && voucherTarget.storeId !== undefined
       ? getStoreSubtotal(voucherTarget.storeId)
       : subtotal;
+
+  const currentStore = storeGroups.find(
+    (store) => store.storeId === voucherTarget.storeId,
+  );
+
+  //Loading cart
+  if (cartLoading) {
+    return (
+      <div className="min-h-screen bg-background">
+        <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+          <div className="flex min-h-[300px] items-center justify-center">
+            <p className="text-sm text-primary-text/60">
+              Memuat data checkout...
+            </p>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  //Empty cart
+  if (!items.length) {
+    return (
+      <div className="min-h-screen bg-background pb-10">
+        <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+          <Link
+            to={PAGE_ROUTE_PATH.PAYMENT_PROCESS.CART}
+            className="inline-flex items-center gap-1.5 text-sm text-primary-text/70 transition-colors hover:text-primary-text"
+          >
+            <ArrowLeft className="h-4 w-4" />
+            Back to Cart
+          </Link>
+
+          <div className="mt-16 flex flex-col items-center justify-center text-center">
+            <div className="flex h-20 w-20 items-center justify-center rounded-full bg-accent">
+              <Store className="h-8 w-8 text-primary-text/50" />
+            </div>
+            <h2 className="mt-5 text-xl font-semibold text-primary-text">
+              Keranjang kamu kosong
+            </h2>
+            <p className="mt-2 max-w-sm text-sm text-primary-text/60">
+              Tidak ada produk yang dapat checkout. Silakan tambahkan produk
+              terlebih dahulu.
+            </p>
+            <Button
+              variant="bold"
+              className="mt-6"
+              onClick={() => navigate(PAGE_ROUTE_PATH.PRODUCT.SEARCH_PRODUCT)}
+            >
+              Mulai Belanja
+            </Button>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-background pb-10">
@@ -429,11 +580,11 @@ function Checkout() {
           <ArrowLeft className="h-4 w-4" />
           Back to Cart
         </Link>
+
         <div className="mb-6">
           <h1 className="text-2xl font-bold text-primary-text sm:text-3xl">
             Checkout
           </h1>
-
           <p className="mt-1 text-sm text-primary-text/60">
             Check your order before making a payment
           </p>
@@ -453,24 +604,20 @@ function Checkout() {
                   <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-accent">
                     <MapPin size={18} className="text-primary-text" />
                   </div>
-
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:gap-2">
                       <p className="text-sm font-semibold text-primary-text">
-                        {address.name}
+                        {user?.name}
                       </p>
-
                       <span className="hidden text-primary-text/30 sm:block">
                         |
                       </span>
-
                       <p className="text-sm text-primary-text/60">
-                        {address.phone}
+                        {user?.phone}
                       </p>
                     </div>
-
                     <p className="mt-2 text-sm leading-relaxed text-primary-text/70">
-                      {address.detail}
+                      {formattedAddress}
                     </p>
                   </div>
                 </div>
@@ -482,26 +629,15 @@ function Checkout() {
                 <h2 className="text-base font-semibold text-primary-text">
                   Product
                 </h2>
-
                 <span className="text-sm text-primary-text/50">
-                  {items.length} Product
+                  {totalQuantity} Produk
                 </span>
               </div>
 
               <div className="mt-3 flex flex-col gap-4">
                 {storeGroups.map((store) => {
-                  const storeSubtotal = getStoreSubtotal(store.storeId);
-
                   const appliedVoucherIds =
                     appliedStoreVoucherIds[store.storeId] ?? [];
-
-                  const storeVouchersDiscount = storeVouchers
-                    .filter((voucher) => appliedVoucherIds.includes(voucher.id))
-                    .reduce(
-                      (sum, voucher) =>
-                        sum + calcVoucherDiscount(voucher, storeSubtotal),
-                      0,
-                    );
 
                   return (
                     <div
@@ -515,7 +651,6 @@ function Checkout() {
                               size={18}
                               className="shrink-0 text-primary-text"
                             />
-
                             <span className="truncate text-sm font-semibold text-primary-text">
                               {store.storeName}
                             </span>
@@ -527,13 +662,11 @@ function Checkout() {
                             className="flex shrink-0 items-center gap-2 self-start rounded-lg px-3 py-2 text-sm font-semibold text-primary-text transition-colors hover:bg-button-hover sm:self-auto"
                           >
                             <TicketPercent size={17} />
-
                             <span>
                               {appliedVoucherIds.length > 0
-                                ? `${appliedVoucherIds.length} Applied Voucher`
-                                : "Choose Voucher"}
+                                ? `${appliedVoucherIds.length} Voucher Dipilih`
+                                : "Pilih Voucher"}
                             </span>
-
                             <ChevronRight size={16} />
                           </button>
                         </div>
@@ -541,38 +674,26 @@ function Checkout() {
 
                       <div className="divide-y divide-button/40">
                         {store.items.map((item) => (
-                          <div key={item.id} className="p-4 sm:p-5">
+                          <div key={item.productId} className="p-4 sm:p-5">
                             <div className="flex gap-3 sm:gap-4">
-                              <Link
-                                to={`/products/${item.id}`}
-                                className="shrink-0"
-                              >
-                                <img
-                                  src={item.image}
-                                  alt={item.name}
-                                  className="h-20 w-20 rounded-xl object-cover sm:h-24 sm:w-24"
-                                />
-                              </Link>
-
+                              <img
+                                src={item.image}
+                                alt={item.name}
+                                className="h-20 w-20 rounded-xl object-cover sm:h-24 sm:w-24"
+                              />
                               <div className="min-w-0 flex-1">
-                                <Link
-                                  to={`/products/${item.id}`}
-                                  className="line-clamp-2 text-sm font-medium text-primary-text hover:underline"
-                                >
+                                <p className="text-sm font-medium text-primary-text">
                                   {item.name}
-                                </Link>
-
+                                </p>
                                 <p className="mt-1 text-sm font-semibold text-primary-text">
                                   {formatPrice(item.price)}
                                 </p>
-
                                 <div className="mt-3 flex items-end justify-between gap-4">
                                   <div className="text-xs text-primary-text/50">
                                     Qty: {item.quantity}
                                   </div>
-
                                   <p className="text-sm font-semibold text-primary-text">
-                                    {formatPrice(item.price * item.quantity)}
+                                    {formatPrice(item.subtotal)}
                                   </p>
                                 </div>
                               </div>
@@ -583,27 +704,11 @@ function Checkout() {
 
                       <div className="border-t border-button/40 bg-background px-4 py-3 sm:px-5">
                         <div className="flex items-center justify-between gap-4 text-sm">
-                          <span className="text-primary-text/60">
-                            Total produk toko
-                          </span>
+                          <span className="text-primary-text/60">Subtotal</span>
 
-                          <div className="text-right">
-                            {storeVouchersDiscount > 0 && (
-                              <p className="text-xs text-primary-text/50">
-                                Voucher toko −{" "}
-                                {formatPrice(storeVouchersDiscount)}
-                              </p>
-                            )}
-
-                            <p className="font-semibold text-primary-text">
-                              {formatPrice(
-                                Math.max(
-                                  storeSubtotal - storeVouchersDiscount,
-                                  0,
-                                ),
-                              )}
-                            </p>
-                          </div>
+                          <p className="font-semibold text-primary-text">
+                            {formatPrice(store.subtotal)}
+                          </p>
                         </div>
                       </div>
                     </div>
@@ -616,7 +721,6 @@ function Checkout() {
               <h2 className="text-base font-semibold text-primary-text">
                 Voucher Platform
               </h2>
-
               <button
                 type="button"
                 onClick={openPlatformVoucherModal}
@@ -631,11 +735,11 @@ function Checkout() {
                     <>
                       <p className="text-sm font-semibold text-primary-text">
                         {appliedPlatformVoucherIds.length} voucher platform
-                        dipakai
+                        dipilih
                       </p>
 
                       <p className="mt-0.5 text-xs text-primary-text/60">
-                        Hemat {formatPrice(platformDiscount)}
+                        Voucher akan divalidasi saat preview pembayaran
                       </p>
                     </>
                   ) : (
@@ -683,7 +787,6 @@ function Checkout() {
                         <p className="text-sm font-semibold text-primary-text">
                           {formatPrice(option.fee)}
                         </p>
-
                         <p className="text-xs text-primary-text/50">
                           {option.estimate}
                         </p>
@@ -738,26 +841,16 @@ function Checkout() {
                   </span>
 
                   <span className="text-right font-medium text-primary-text">
-                    {formatPrice(subtotal)}
+                    {formatPrice(paymentSummary.subtotal)}
                   </span>
                 </div>
 
                 <div className="flex items-start justify-between gap-4 text-sm">
-                  <span className="text-primary-text/60">Voucher toko</span>
+                  <span className="text-primary-text/60">Potongan Harga</span>
 
                   <span className="text-right font-medium text-primary-text">
-                    {storeDiscount > 0
-                      ? `−${formatPrice(storeDiscount)}`
-                      : formatPrice(0)}
-                  </span>
-                </div>
-
-                <div className="flex items-start justify-between gap-4 text-sm">
-                  <span className="text-primary-text/60">Voucher platform</span>
-
-                  <span className="text-right font-medium text-primary-text">
-                    {platformDiscount > 0
-                      ? `−${formatPrice(platformDiscount)}`
+                    {paymentSummary.productDiscount > 0
+                      ? `−${formatPrice(paymentSummary.productDiscount)}`
                       : formatPrice(0)}
                   </span>
                 </div>
@@ -766,7 +859,19 @@ function Checkout() {
                   <span className="text-primary-text/60">Ongkos kirim</span>
 
                   <span className="text-right font-medium text-primary-text">
-                    {formatPrice(shippingFee)}
+                    {formatPrice(paymentSummary.shippingCost)}
+                  </span>
+                </div>
+
+                <div className="flex items-start justify-between gap-4 text-sm">
+                  <span className="text-primary-text/60">
+                    Potongan Ongkos Kirim
+                  </span>
+
+                  <span className="text-right font-medium text-primary-text">
+                    {paymentSummary.shippingDiscount > 0
+                      ? `−${formatPrice(paymentSummary.shippingDiscount)}`
+                      : formatPrice(0)}
                   </span>
                 </div>
               </div>
@@ -779,21 +884,29 @@ function Checkout() {
                     </p>
 
                     <p className="mt-1 text-xs text-primary-text/50">
-                      Sudah termasuk ongkir
+                      Sudah termasuk ongkir dan diskon
                     </p>
                   </div>
 
                   <p className="text-xl font-bold text-primary-text">
-                    {formatPrice(grandTotal)}
+                    {formatPrice(paymentSummary.totalPayable)}
                   </p>
                 </div>
               </div>
+
+              {previewLoading && (
+                <p className="mt-3 text-center text-xs text-primary-text/50">
+                  Memperbarui ringkasan pembayaran...
+                </p>
+              )}
 
               <Button
                 variant="bold"
                 fullWidth
                 className="mt-5"
-                disabled={!paymentId || !deliveryId}
+                disabled={
+                  !paymentId || !deliveryId || previewLoading || !cartId
+                }
                 onClick={handlePayNow}
               >
                 Pay now
@@ -809,6 +922,7 @@ function Checkout() {
         </div>
       </div>
 
+      {/* Modal Voucher */}
       <Modal
         open={voucherModalOpen}
         title={
@@ -820,9 +934,7 @@ function Checkout() {
           <div className="mb-4 rounded-xl bg-accent/50 p-3">
             <p className="text-sm font-medium text-primary-text">
               {voucherTarget.type === "store"
-                ? storeGroups.find(
-                    (store) => store.storeId === voucherTarget.storeId,
-                  )?.storeName
+                ? currentStore?.storeName
                 : "Voucher dari Eashop"}
             </p>
 
@@ -833,38 +945,23 @@ function Checkout() {
 
           {currentVouchers.length > 0 ? (
             <ul className="flex flex-col gap-3">
-              {currentVouchers.map((voucher) => {
-                const eligible = currentVoucherSubtotal >= voucher.minSpend;
+              {currentVouchers.map((voucher) => (
+                <li
+                  key={voucher.id}
+                  className="rounded-xl border border-button/60 px-4 py-3"
+                >
+                  <CheckButton
+                    id={`voucher-${voucher.id}`}
+                    label={voucher.title}
+                    checked={currentDraftVoucherIds.includes(voucher.id)}
+                    onChange={() => toggleVoucher(voucher.id)}
+                  />
 
-                return (
-                  <li
-                    key={voucher.id}
-                    className={`rounded-xl border px-4 py-3 transition-colors ${
-                      eligible
-                        ? "border-button/60"
-                        : "border-button/40 opacity-50"
-                    }`}
-                  >
-                    <CheckButton
-                      id={`voucher-${voucher.id}`}
-                      label={voucher.title}
-                      checked={currentDraftVoucherIds.includes(voucher.id)}
-                      disabled={!eligible}
-                      onChange={() => toggleVoucher(voucher.id)}
-                    />
-
-                    <p className="mt-1 pl-8 text-xs text-primary-text/60">
-                      {voucher.description}
-                    </p>
-
-                    {!eligible && (
-                      <p className="mt-1 pl-8 text-xs font-medium text-red-500">
-                        Belanja belum mencapai minimum voucher
-                      </p>
-                    )}
-                  </li>
-                );
-              })}
+                  <p className="mt-1 pl-8 text-xs text-primary-text/60">
+                    {voucher.description}
+                  </p>
+                </li>
+              ))}
             </ul>
           ) : (
             <div className="rounded-xl border border-dashed border-button p-6 text-center">

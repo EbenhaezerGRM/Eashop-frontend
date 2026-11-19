@@ -384,7 +384,7 @@ function ProductDetail() {
                 Purchase Details
               </h2>
               <span className="text-xs text-primary-text/50">
-                Product ID: {product.id}
+                Product ID #{product.id}
               </span>
             </div>
 
