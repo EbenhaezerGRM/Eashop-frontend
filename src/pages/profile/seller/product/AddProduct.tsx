@@ -1,22 +1,26 @@
 import { useState } from "react";
 import type { ChangeEvent } from "react";
 import { useNavigate } from "react-router";
-
-import { INIT_FIELD, PAGE_ROUTE_PATH } from "../../../../../config";
+import {
+  API_ACTION,
+  INIT_FIELD,
+  MESSAGE,
+  MODAL_TITLE,
+  PAGE_ROUTE_PATH,
+} from "../../../../../config";
 import {
   Button,
   InputSelect,
   InputText,
   InputCurrency,
 } from "../../../../components/custom";
-
 import {
   validateRequired,
   validateValue,
   type FormField,
 } from "../../../../utils/validation";
-
 import { useApi } from "../../../../api/useApi";
+import { useModal } from "../../../../contexts/ModalContext";
 
 interface AddProductForm {
   title: FormField;
@@ -48,6 +52,8 @@ const categoryOptions = [
 function AddProduct() {
   const navigate = useNavigate();
   const { request } = useApi();
+  const { handleOpenModalAlert } = useModal();
+  const [isLoading, setIsLoading] = useState(false);
 
   const [form, setForm] = useState<AddProductForm>({
     title: { ...INIT_FIELD.inputText },
@@ -57,12 +63,6 @@ function AddProduct() {
     category: { ...INIT_FIELD.inputText },
   });
 
-  const [isLoading, setIsLoading] = useState(false);
-  const [errorMessage, setErrorMessage] = useState("");
-
-  // =========================================================
-  // Handle Form Change
-  // =========================================================
   const handleChangeForm = (
     event: ChangeEvent<HTMLInputElement | HTMLSelectElement>,
   ) => {
@@ -81,13 +81,8 @@ function AddProduct() {
         message: "",
       },
     }));
-
-    setErrorMessage("");
   };
 
-  // =========================================================
-  // Handle Price Change
-  // =========================================================
   const handlePriceChange = (value: string) => {
     setForm((prev) => ({
       ...prev,
@@ -98,31 +93,23 @@ function AddProduct() {
         message: "",
       },
     }));
-
-    setErrorMessage("");
   };
 
-  // =========================================================
-  // Validate Form
-  // =========================================================
   const validateForm = () => {
     const newForm = { ...form };
     let isValid = true;
 
     newForm.title = validateRequired(newForm.title);
-
     if (newForm.title.statusErr) {
       isValid = false;
     }
 
     newForm.description = validateRequired(newForm.description);
-
     if (newForm.description.statusErr) {
       isValid = false;
     }
 
     newForm.quantity = validateRequired(newForm.quantity);
-
     if (!newForm.quantity.statusErr) {
       newForm.quantity = validateValue(newForm.quantity, {
         min: 1,
@@ -136,7 +123,6 @@ function AddProduct() {
     }
 
     newForm.price = validateRequired(newForm.price);
-
     if (!newForm.price.statusErr) {
       newForm.price = validateValue(newForm.price, {
         min: MIN_PRICE,
@@ -150,7 +136,6 @@ function AddProduct() {
     }
 
     newForm.category = validateRequired(newForm.category);
-
     if (newForm.category.statusErr) {
       isValid = false;
     }
@@ -163,9 +148,6 @@ function AddProduct() {
     };
   };
 
-  // =========================================================
-  // Submit
-  // =========================================================
   const handleSubmit = async () => {
     const { isValid, form: validatedForm } = validateForm();
 
@@ -175,7 +157,6 @@ function AddProduct() {
 
     try {
       setIsLoading(true);
-      setErrorMessage("");
 
       const payload: CreateProductPayload = {
         name: validatedForm.title.value.trim(),
@@ -187,33 +168,28 @@ function AddProduct() {
 
       const response = await request({
         method: "POST",
-        endpoint: "/products/create",
+        endpoint: API_ACTION.SELLER.ADD_SELLER_PRODUCT,
         payload,
+        showModal: false,
       });
 
       if (response?.success) {
         navigate(PAGE_ROUTE_PATH.SELLER.MANAGE_PRODUCT);
       } else {
-        setErrorMessage(response?.message || "Failed to add product.");
+        handleOpenModalAlert({
+          title: MODAL_TITLE.FAILED,
+          message: MESSAGE.ADD_PRODUCT_FAILED,
+        });
       }
-    } catch (error) {
-      console.error("Add product failed:", error);
-      setErrorMessage("Failed to add product. Please try again.");
     } finally {
       setIsLoading(false);
     }
   };
 
-  // =========================================================
-  // Cancel
-  // =========================================================
   const onClickCancel = () => {
     navigate(PAGE_ROUTE_PATH.SELLER.MANAGE_PRODUCT);
   };
 
-  // =========================================================
-  // Render
-  // =========================================================
   return (
     <div className="mx-auto w-[calc(100%-32px)] max-w-xl py-10">
       <h1 className="mt-4 text-2xl font-bold text-primary-text">Add Product</h1>
@@ -229,7 +205,6 @@ function AddProduct() {
           maxLength={100}
           mandatory
         />
-
         <InputText
           name="description"
           label="Description"
@@ -240,7 +215,6 @@ function AddProduct() {
           maxLength={100}
           mandatory
         />
-
         <InputText
           name="quantity"
           label="Quantity"
@@ -251,7 +225,6 @@ function AddProduct() {
           maxLength={4}
           mandatory
         />
-
         <InputCurrency
           name="price"
           label="Price"
@@ -263,7 +236,6 @@ function AddProduct() {
           errorMessage={form.price.message}
           mandatory
         />
-
         <InputSelect
           name="category"
           label="Category"
@@ -275,13 +247,6 @@ function AddProduct() {
           onChange={handleChangeForm}
           mandatory
         />
-
-        {/* API Error */}
-        {errorMessage && (
-          <div className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-600">
-            {errorMessage}
-          </div>
-        )}
 
         <Button
           variant="bold"

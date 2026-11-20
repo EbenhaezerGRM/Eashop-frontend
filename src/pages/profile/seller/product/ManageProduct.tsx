@@ -29,9 +29,9 @@ interface ShopProduct {
 }
 
 function ManageProduct() {
-  const { handleOpenModalAlert } = useModal();
   const navigate = useNavigate();
   const { request } = useApi();
+  const { handleOpenModalAlert } = useModal();
 
   const [products, setProducts] = useState<ShopProduct[]>([]);
   const [isLoading, setIsLoading] = useState(false);
@@ -41,21 +41,24 @@ function ManageProduct() {
   const retrieveProducts = async () => {
     setIsLoading(true);
 
-    const response = await request({
-      method: "GET",
-      endpoint: API_ACTION.SELLER.GET_SELLER_PRODUCT,
-      showModal: false,
-    });
-
-    if (response?.success) {
-      setProducts(response?.data || []);
-    } else {
-      handleOpenModalAlert({
-        title: MODAL_TITLE.FAILED,
-        message: MESSAGE.RETREVE_DATA_FAILED,
+    try {
+      const response = await request({
+        method: "GET",
+        endpoint: API_ACTION.SELLER.GET_SELLER_PRODUCT,
+        showModal: false,
       });
+
+      if (response?.success) {
+        setProducts(response?.data || []);
+      } else {
+        handleOpenModalAlert({
+          title: MODAL_TITLE.FAILED,
+          message: MESSAGE.RETREVE_DATA_FAILED,
+        });
+      }
+    } finally {
+      setIsLoading(false);
     }
-    setIsLoading(false);
   };
 
   useEffect(() => {

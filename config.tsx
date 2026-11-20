@@ -38,8 +38,14 @@ export const API_ACTION = {
 
   SELLER: {
     REGISTER: "sellers/register",
+
     GET_SELLER_PRODUCT: "/sellers/me/products",
+    ADD_SELLER_PRODUCT: "/products/create",
     DELETE_SELLER_PRODUCT: "/sellers/me/products",
+
+    GET_SELLER_VOCUHER: "/sellers/me/promos",
+    ADD_SELLER_VOUCHER: "/promos/create",
+    DELETE_SELLER_VOUCHER: "/sellers/me/promos",
   },
 };
 
@@ -63,7 +69,6 @@ export const PAGE_ROUTE_PATH = {
     ADD_VOUCHER: "/Profile/AddVoucher",
   },
 
-  //Home Public
   HOME: "/",
 
   PRODUCT: {
@@ -116,10 +121,11 @@ export const MESSAGE = {
   //Email validation
   INVALID_EMAIL: "Please enter a valid email address",
 
-  //API responses
+  //App responses - Get Data
   RETRIEVE_DATA_SUCCESS: "Data retrieved successfully.",
   RETREVE_DATA_FAILED: "Failed to retrieve data.",
 
+  //App responses - Product
   ADD_PRODUCT_SUCCESS: "Product added successfully.",
   ADD_PRODUCT_FAILED: "Failed to add product.",
 
@@ -130,11 +136,18 @@ export const MESSAGE = {
   DELETE_PRODUCT_SUCCESS: "Product deleted successfully.",
   DELETE_PRODUCT_FAILED: "Failed to delete product.",
 
-  ADD_VOUCHER_SUCCESS: "Voucher added successfully.",
-  ADD_VOUCHER_FAILED: "Failed to add Voucher.",
-
   STOCK_LIMIT_REACHED:
     "You have reached the maximum available quantity for this product.",
+
+  //App responses - Voucher
+  ADD_VOUCHER_SUCCESS: "Voucher added successfully.",
+  ADD_VOUCHER_FAILED: "Failed to add Voucher.",
+  ADD_VOUCHER_MAX_PRICE:
+    "Discount amount can't be more than the minimum payment",
+
+  DELETE_VOUCHER_CONFIRMATION: "Are you sure you want to delete this voucher?",
+  DELETE_VOUCHER_SUCCESS: "Voucher deleted successfully.",
+  DELETE_VOUCHER_FAILED: "Failed to delete voucher.",
 };
 
 export const MODAL_TITLE = {

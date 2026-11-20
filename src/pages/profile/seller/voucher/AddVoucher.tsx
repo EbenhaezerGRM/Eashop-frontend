@@ -2,6 +2,7 @@ import { useState } from "react";
 import type { ChangeEvent } from "react";
 import { useNavigate } from "react-router";
 import {
+  API_ACTION,
   INIT_FIELD,
   MESSAGE,
   MODAL_TITLE,
@@ -74,6 +75,7 @@ function AddVoucher() {
   const { handleOpenModalAlert } = useModal();
 
   const [isLoading, setIsLoading] = useState(false);
+
   const [form, setForm] = useState<AddVoucherForm>({
     name: { ...INIT_FIELD.inputText },
     type: { ...INIT_FIELD.inputText },
@@ -138,7 +140,6 @@ function AddVoucher() {
       isValid = false;
     }
 
-    // The other fields only show up once a voucher type is chosen.
     if (!newForm.type.statusErr) {
       newForm.minPayment = validateRequired(newForm.minPayment);
       if (!newForm.minPayment.statusErr) {
@@ -171,7 +172,7 @@ function AddVoucher() {
           newForm.discountAmount = {
             ...newForm.discountAmount,
             statusErr: true,
-            message: "Discount amount can't be more than the minimum payment",
+            message: MESSAGE.ADD_VOUCHER_MAX_PRICE,
           };
         }
 
@@ -189,6 +190,7 @@ function AddVoucher() {
             type: "number",
           });
         }
+
         if (newForm.discountPercent.statusErr) {
           isValid = false;
         }
@@ -201,6 +203,7 @@ function AddVoucher() {
             type: "price",
           });
         }
+
         if (newForm.maxDiscount.statusErr) {
           isValid = false;
         }
@@ -214,6 +217,7 @@ function AddVoucher() {
           type: "number",
         });
       }
+
       if (newForm.voucherAmount.statusErr) {
         isValid = false;
       }
@@ -229,6 +233,7 @@ function AddVoucher() {
           message: "Start date can't be in the past",
         };
       }
+
       if (newForm.startDate.statusErr) {
         isValid = false;
       }
@@ -245,12 +250,12 @@ function AddVoucher() {
           message: "End date can't be before the start date",
         };
       }
+
       if (newForm.endDate.statusErr) {
         isValid = false;
       }
 
       newForm.isStackable = validateRequired(newForm.isStackable);
-
       if (newForm.isStackable.statusErr) {
         isValid = false;
       }
@@ -296,8 +301,9 @@ function AddVoucher() {
 
       const response = await request({
         method: "POST",
-        endpoint: "/promos/create",
+        endpoint: API_ACTION.SELLER.ADD_SELLER_VOUCHER,
         payload,
+        showModal: false,
       });
 
       if (response?.success) {
@@ -305,7 +311,7 @@ function AddVoucher() {
       } else {
         handleOpenModalAlert({
           title: MODAL_TITLE.FAILED,
-          message: response?.message || MESSAGE.ADD_VOUCHER_FAILED,
+          message: MESSAGE.ADD_VOUCHER_FAILED,
         });
       }
     } finally {
@@ -332,7 +338,6 @@ function AddVoucher() {
           maxLength={60}
           mandatory
         />
-
         <InputSelect
           name="type"
           label="Voucher Type"
@@ -389,7 +394,6 @@ function AddVoucher() {
                   maxLength={3}
                   mandatory
                 />
-
                 <InputCurrency
                   name="maxDiscount"
                   label="Maximum Discount"
@@ -416,7 +420,6 @@ function AddVoucher() {
               maxLength={5}
               mandatory
             />
-
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
               <InputText
                 name="startDate"
@@ -429,7 +432,6 @@ function AddVoucher() {
                 onChange={handleChangeForm}
                 mandatory
               />
-
               <InputText
                 name="endDate"
                 label="End Date"
@@ -441,7 +443,6 @@ function AddVoucher() {
                 onChange={handleChangeForm}
                 mandatory
               />
-
               <InputSelect
                 name="isStackable"
                 label="Can combined with other promotions?"

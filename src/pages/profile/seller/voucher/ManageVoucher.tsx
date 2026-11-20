@@ -1,11 +1,16 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { ArrowLeft, Ticket, Trash2, RefreshCw } from "lucide-react";
-
 import { Button, ConfirmationModal } from "../../../../components/custom";
-import { PAGE_ROUTE_PATH } from "../../../../../config";
+import {
+  API_ACTION,
+  MESSAGE,
+  MODAL_TITLE,
+  PAGE_ROUTE_PATH,
+} from "../../../../../config";
 import { formatPrice } from "../../../../utils/formatPrice";
 import { useApi } from "../../../../api/useApi";
+import { useModal } from "../../../../contexts/ModalContext";
 
 interface ShopVoucher {
   id: number;
@@ -63,32 +68,27 @@ function getDiscountLabel(voucher: ShopVoucher) {
 }
 
 function ManageVoucher() {
-  const navigate = useNavigate();
   const { request } = useApi();
+  const navigate = useNavigate();
+  const { handleOpenModalAlert } = useModal();
 
   const [vouchers, setVouchers] = useState<ShopVoucher[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
-  const [errorMessage, setErrorMessage] = useState("");
-
   const [deleteTarget, setDeleteTarget] = useState<ShopVoucher | null>(null);
 
-  // =========================================================
-  // GET Seller Vouchers
-  // =========================================================
   const retrieveVouchers = async () => {
     setIsLoading(true);
-    setErrorMessage("");
 
     try {
       const response = await request({
         method: "GET",
-        endpoint: "/sellers/me/promos",
+        endpoint: API_ACTION.SELLER.GET_SELLER_VOCUHER,
+        showModal: false,
       });
 
       if (response?.success) {
         const responseData: SellerPromoResponse[] = response.data || [];
-
         const mappedVouchers: ShopVoucher[] = responseData.map((item) => ({
           id: item.config.id,
           name: item.config.name,
@@ -105,11 +105,11 @@ function ManageVoucher() {
 
         setVouchers(mappedVouchers);
       } else {
-        setErrorMessage(response?.message || "Failed to retrieve vouchers.");
+        handleOpenModalAlert({
+          title: MODAL_TITLE.FAILED,
+          message: MESSAGE.RETREVE_DATA_FAILED,
+        });
       }
-    } catch (error) {
-      console.error("Failed to retrieve vouchers:", error);
-      setErrorMessage("Failed to retrieve vouchers. Please try again.");
     } finally {
       setIsLoading(false);
     }
@@ -119,14 +119,10 @@ function ManageVoucher() {
     retrieveVouchers();
   }, []);
 
-  // =========================================================
-  // DELETE Seller Voucher
-  // =========================================================
   const handleConfirmDelete = async () => {
     if (!deleteTarget) return;
 
     setIsDeleting(true);
-    setErrorMessage("");
 
     try {
       const response = await request({
@@ -144,19 +140,16 @@ function ManageVoucher() {
 
         setDeleteTarget(null);
       } else {
-        setErrorMessage(response?.message || "Failed to delete voucher.");
+        handleOpenModalAlert({
+          title: MODAL_TITLE.FAILED,
+          message: MESSAGE.DELETE_VOUCHER_FAILED,
+        });
       }
-    } catch (error) {
-      console.error("Failed to delete voucher:", error);
-      setErrorMessage("Failed to delete voucher. Please try again.");
     } finally {
       setIsDeleting(false);
     }
   };
 
-  // =========================================================
-  // Render Vouchers
-  // =========================================================
   const renderVouchers = () => {
     if (isLoading) {
       return (
@@ -170,27 +163,13 @@ function ManageVoucher() {
       );
     }
 
-    if (errorMessage && vouchers.length === 0) {
-      return (
-        <div className="mt-6 flex flex-col items-center rounded-2xl border border-dashed border-button p-12 text-center">
-          <p className="text-sm text-red-500">{errorMessage}</p>
-
-          <Button variant="outline" className="mt-4" onClick={retrieveVouchers}>
-            Try Again
-          </Button>
-        </div>
-      );
-    }
-
     if (vouchers.length === 0) {
       return (
         <div className="mt-6 flex flex-col items-center rounded-2xl border border-dashed border-button p-12 text-center">
           <Ticket className="h-12 w-12 text-primary-text/30" />
-
           <p className="mt-3 text-sm text-primary-text/60">
             You don't have any vouchers yet.
           </p>
-
           <p className="mt-1 text-xs text-primary-text/40">
             Create vouchers to offer promotions to your customers.
           </p>
@@ -205,12 +184,10 @@ function ManageVoucher() {
             key={voucher.id}
             className="flex items-center gap-4 rounded-2xl border border-button/60 bg-background p-4"
           >
-            {/* Voucher Icon */}
             <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-xl bg-accent">
               <Ticket className="h-8 w-8 text-primary-text/50" />
             </div>
 
-            {/* Voucher Information */}
             <div className="flex min-w-0 flex-1 flex-col gap-1">
               <h2 className="truncate text-sm font-semibold text-primary-text">
                 {voucher.name}
@@ -246,7 +223,6 @@ function ManageVoucher() {
               </p>
             </div>
 
-            {/* Delete Button */}
             <button
               type="button"
               aria-label={`Delete ${voucher.name}`}
@@ -264,7 +240,6 @@ function ManageVoucher() {
 
   return (
     <div className="mx-auto w-[calc(100%-32px)] max-w-4xl py-10">
-      {/* Back to Seller Dashboard */}
       <Link
         to={PAGE_ROUTE_PATH.SELLER.SELLER_DASHBOARD}
         className="inline-flex items-center gap-1.5 text-sm text-primary-text/70 transition-colors hover:text-primary-text"
@@ -273,7 +248,6 @@ function ManageVoucher() {
         Back to Seller Dashboard
       </Link>
 
-      {/* Header */}
       <div className="mt-4 flex items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-primary-text">
@@ -296,17 +270,8 @@ function ManageVoucher() {
         </button>
       </div>
 
-      {/* Error Message */}
-      {errorMessage && vouchers.length > 0 && (
-        <div className="mt-4 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-600">
-          {errorMessage}
-        </div>
-      )}
-
-      {/* Voucher List */}
       {renderVouchers()}
 
-      {/* Add Voucher */}
       <Button
         variant="bold"
         fullWidth
@@ -316,15 +281,10 @@ function ManageVoucher() {
         Add Voucher
       </Button>
 
-      {/* Delete Confirmation */}
       <ConfirmationModal
         open={deleteTarget !== null}
-        title="Delete voucher?"
-        message={
-          deleteTarget
-            ? `Are you sure you want to delete "${deleteTarget.name}"? This action can't be undone.`
-            : "Voucher will be removed from your vouchers. This action can't be undone."
-        }
+        title={MODAL_TITLE.INFORMATION}
+        message={MESSAGE.DELETE_VOUCHER_CONFIRMATION}
         onConfirm={handleConfirmDelete}
         onCancel={() => setDeleteTarget(null)}
       />
