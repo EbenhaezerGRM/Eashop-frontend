@@ -16,22 +16,19 @@ import {
 import { shopBag } from "../../assets";
 import { useApi } from "../../api/useApi";
 import { useAuth } from "../../contexts/AuthContext";
-import { formatPrice } from "../../utils/helper";
-import VoucherModal, { type Voucher } from "./VoucherModal";
 import { useModal } from "../../contexts/ModalContext";
+import {
+  formatPrice,
+  groupItemsByStore,
+  type CartItem,
+} from "../../utils/helper";
+import VoucherModal, { type Voucher } from "./VoucherModal";
 
-interface CartItem {
-  sellerId: number;
-  productId: number;
-  name: string;
-  description: string;
-  category: string;
-  price: number;
-  quantity: number;
-  availableStock: number;
-  remainingStock: number;
-  subtotal: number;
-  image: string;
+interface CartResponse {
+  cartId: number;
+  userId: number;
+  items: CartItem[];
+  total: number;
 }
 
 interface DeliveryOption {
@@ -48,27 +45,12 @@ interface PaymentOption {
   note: string;
 }
 
-interface StoreGroup {
-  storeId: number;
-  storeName: string;
-  sellerId: number;
-  items: CartItem[];
-  subtotal: number;
-}
-
 interface CheckoutPreview {
   subtotal: number;
   productDiscount: number;
   shippingCost: number;
   shippingDiscount: number;
   totalPayable: number;
-}
-
-interface CartResponse {
-  cartId: number;
-  userId: number;
-  items: CartItem[];
-  total: number;
 }
 
 interface PromoValidation {
@@ -81,7 +63,13 @@ interface PromoValidation {
   discountAmount: number;
 }
 
-const deliveryOptions: DeliveryOption[] = [
+interface SelectionError {
+  promoId: number;
+  reasonCode: string;
+  reason: string;
+}
+
+const DELIVERY_OPTIONS: DeliveryOption[] = [
   {
     id: "reg",
     name: "Reguler",
@@ -112,7 +100,7 @@ const deliveryOptions: DeliveryOption[] = [
   },
 ];
 
-const paymentOptions: PaymentOption[] = [
+const PAYMENT_OPTIONS: PaymentOption[] = [
   {
     id: "va",
     name: "Virtual Account",
@@ -135,88 +123,78 @@ const paymentOptions: PaymentOption[] = [
   },
 ];
 
-//Group items by store
-const groupItemsByStore = (cartItems: CartItem[]): StoreGroup[] => {
-  const groups: StoreGroup[] = [];
-
-  cartItems.forEach((item) => {
-    const sellerId = item.sellerId ?? 0;
-    const existingStore = groups.find((group) => group.sellerId === sellerId);
-
-    if (existingStore) {
-      existingStore.items.push(item);
-      existingStore.subtotal += item.subtotal;
-      return;
-    }
-
-    groups.push({
-      sellerId,
-      storeId: sellerId,
-      storeName: `Seller #${sellerId}`,
-      items: [item],
-      subtotal: item.subtotal,
-    });
-  });
-
-  return groups;
+const INITIAL_PAYMENT_SUMMARY: CheckoutPreview = {
+  subtotal: 0,
+  productDiscount: 0,
+  shippingCost: 0,
+  shippingDiscount: 0,
+  totalPayable: 0,
 };
 
 function Checkout() {
   const { user, isAuthenticated } = useAuth();
   const { request } = useApi();
-  const navigate = useNavigate();
   const { handleOpenModalAlert } = useModal();
+  const navigate = useNavigate();
 
-  const address = user?.addresses?.[0];
-  const formattedAddress = address
-    ? [
-        address.street,
-        address.district,
-        address.city,
-        address.province,
-        address.postalCode,
-      ].join(", ")
-    : "No address available";
-
-  //Cart state
+  //Cart State
   const [cartId, setCartId] = useState<number | null>(null);
   const [items, setItems] = useState<CartItem[]>([]);
   const [cartLoading, setCartLoading] = useState(true);
 
-  //Voucher State
+  //Voucher & Validation State
   const [allVouchers, setAllVouchers] = useState<Voucher[]>([]);
   const [appliedPromoIds, setAppliedPromoIds] = useState<number[]>([]);
   const [draftPromoIds, setDraftPromoIds] = useState<number[]>([]);
-
   const [voucherLoading, setVoucherLoading] = useState(false);
   const [validationLoading, setValidationLoading] = useState(false);
   const [voucherError, setVoucherError] = useState("");
-
   const [voucherModalOpen, setVoucherModalOpen] = useState(false);
   const [promoValidation, setPromoValidation] = useState<PromoValidation[]>([]);
-
   const [selectionValid, setSelectionValid] = useState(true);
-  const [selectionError, setSelectionError] = useState<{
-    promoId: number;
-    reasonCode: string;
-    reason: string;
-  } | null>(null);
+  const [selectionError, setSelectionError] = useState<SelectionError | null>(
+    null,
+  );
 
+  //Ref to prevent race condition when user quickly checks/unchecks voucher
   const validationRequestRef = useRef(0);
 
-  //Deliivery & payment state
+  //Delivery & Payment State
   const [deliveryId, setDeliveryId] = useState("reg");
   const [paymentId, setPaymentId] = useState("");
 
-  //Checkout preview state
+  //Checkout Summary State
   const [previewLoading, setPreviewLoading] = useState(false);
-  const [paymentSummary, setPaymentSummary] = useState<CheckoutPreview>({
-    subtotal: 0,
-    productDiscount: 0,
-    shippingCost: 0,
-    shippingDiscount: 0,
-    totalPayable: 0,
-  });
+  const [paymentSummary, setPaymentSummary] = useState<CheckoutPreview>(
+    INITIAL_PAYMENT_SUMMARY,
+  );
+
+  const formattedAddress = useMemo(() => {
+    const address = user?.addresses?.[0];
+    if (!address) return "No address available";
+
+    return [
+      address.street,
+      address.district,
+      address.city,
+      address.province,
+      address.postalCode,
+    ]
+      .filter(Boolean)
+      .join(", ");
+  }, [user]);
+
+  const storeGroups = useMemo(() => groupItemsByStore(items), [items]);
+
+  const totalQuantity = useMemo(
+    () => items.reduce((total, item) => total + item.quantity, 0),
+    [items],
+  );
+
+  const selectedDelivery = useMemo(
+    () => DELIVERY_OPTIONS.find((option) => option.id === deliveryId),
+    [deliveryId],
+  );
 
   //Get cart
   const retrieveCart = useCallback(async () => {
@@ -232,7 +210,6 @@ function Checkout() {
       if (!response?.success) {
         setCartId(null);
         setItems([]);
-
         handleOpenModalAlert({
           title: MODAL_TITLE.FAILED,
           message: MESSAGE.RETREVE_DATA_FAILED,
@@ -241,31 +218,34 @@ function Checkout() {
       }
 
       const cartData: CartResponse = response.data;
-
-      setCartId(cartData.cartId);
-
       const mappedItems: CartItem[] = (cartData.items || []).map((item) => ({
         ...item,
         sellerId: item.sellerId ?? 0,
         image: shopBag,
       }));
 
+      setCartId(cartData.cartId);
       setItems(mappedItems);
-    } catch (error) {
+    } catch {
       setCartId(null);
       setItems([]);
     } finally {
       setCartLoading(false);
     }
-  }, [request]);
+  }, [request, handleOpenModalAlert]);
 
-  const retrieveAllVouchers = async (): Promise<Voucher[]> => {
+  //Retrieves the entire list of available vouchers in parallel:
+  //1. Platform (global) vouchers
+  //2. Vouchers from each store (seller) in the cart
+  const retrieveAllVouchers = useCallback(async (): Promise<Voucher[]> => {
     setVoucherLoading(true);
     setVoucherError("");
 
     try {
-      const sellerIds = [
-        ...new Set(storeGroups.map((store) => store.sellerId)),
+      const uniqueSellerIds = [
+        ...new Set(
+          storeGroups.map((store) => store.sellerId).filter((id) => id > 0),
+        ),
       ];
 
       const [platformResponse, ...sellerResponses] = await Promise.all([
@@ -274,8 +254,7 @@ function Checkout() {
           endpoint: API_ACTION.CHECKOUT.GET_PLATFORM_VOUCHER,
           showModal: false,
         }),
-
-        ...sellerIds.map((sellerId) =>
+        ...uniqueSellerIds.map((sellerId) =>
           request({
             method: "POST",
             endpoint: API_ACTION.CHECKOUT.GET_SELLER_VOUCHER,
@@ -294,115 +273,79 @@ function Checkout() {
       );
 
       const combinedVouchers = [...platformVouchers, ...sellerVouchers];
-
       setAllVouchers(combinedVouchers);
 
       return combinedVouchers;
     } catch (error) {
       console.error("Failed to retrieve vouchers:", error);
-
-      setVoucherError("Gagal mengambil voucher.");
+      setVoucherError("Failed to retrieve vouchers.");
       setAllVouchers([]);
-
       return [];
     } finally {
       setVoucherLoading(false);
     }
-  };
+  }, [storeGroups, request]);
 
-  //Initialize checkout
-  useEffect(() => {
-    if (!isAuthenticated) {
-      navigate(PAGE_ROUTE_PATH.AUTHENTICATION.LOGIN);
-      return;
-    }
+  //Validates the currently selected voucher combination (draft) against the rules
+  //of the promotion and checks which other vouchers are still eligible for selection.
+  const validatePromos = useCallback(
+    async (selectedIds: number[], vouchers: Voucher[]) => {
+      if (!cartId || !selectedDelivery) return;
 
-    retrieveCart();
-  }, [isAuthenticated, navigate, retrieveCart]);
+      const requestId = ++validationRequestRef.current;
+      const promoIdsToValidate = vouchers
+        .filter((voucher) => !selectedIds.includes(voucher.id))
+        .map((voucher) => voucher.id);
 
-  //Group products
-  const storeGroups = useMemo(() => groupItemsByStore(items), [items]);
+      setValidationLoading(true);
 
-  //Total quantity
-  const totalQuantity = useMemo(
-    () => items.reduce((total, item) => total + item.quantity, 0),
-    [items],
-  );
+      try {
+        const response = await request({
+          method: "POST",
+          endpoint: API_ACTION.CHECKOUT.VALIDATE_VOUCHER,
+          payload: {
+            cartId,
+            selectedPromoIds: selectedIds,
+            promoIdsToValidate,
+            shippingServiceType: selectedDelivery.shippingServiceType,
+          },
+          showModal: false,
+        });
 
-  // Get promo Ids - Voucher toko + voucher platform
-  const promoIds = appliedPromoIds;
+        //Ignore response if there is already a newer validation request
+        if (requestId !== validationRequestRef.current) return;
 
-  //Selected delivery
-  const selectedDelivery = useMemo(
-    () => deliveryOptions.find((option) => option.id === deliveryId),
-    [deliveryId],
-  );
+        if (!response?.success) {
+          setPromoValidation([]);
+          setSelectionValid(false);
+          setSelectionError(null);
+          return;
+        }
 
-  const validatePromos = async (selectedIds: number[], vouchers: Voucher[]) => {
-    if (!cartId || !selectedDelivery) {
-      return;
-    }
+        const data = response.data;
+        setPromoValidation(data.promos ?? []);
+        setSelectionValid(data.selectionValid ?? true);
+        setSelectionError(data.selectionError ?? null);
+      } catch (error) {
+        if (requestId !== validationRequestRef.current) return;
 
-    const requestId = ++validationRequestRef.current;
-
-    const promoIdsToValidate = vouchers
-      .filter((voucher) => !selectedIds.includes(voucher.id))
-      .map((voucher) => voucher.id);
-
-    setValidationLoading(true);
-
-    try {
-      const response = await request({
-        method: "POST",
-        endpoint: API_ACTION.CHECKOUT.VALIDATE_VOUCHER,
-        payload: {
-          cartId,
-          selectedPromoIds: selectedIds,
-          promoIdsToValidate,
-          shippingServiceType: selectedDelivery.shippingServiceType,
-        },
-        showModal: false,
-      });
-
-      // Ignore response from previous request
-      if (requestId !== validationRequestRef.current) {
-        return;
-      }
-
-      if (!response?.success) {
+        console.error("Failed to validate promos:", error);
         setPromoValidation([]);
         setSelectionValid(false);
         setSelectionError(null);
-        return;
+      } finally {
+        if (requestId === validationRequestRef.current) {
+          setValidationLoading(false);
+        }
       }
+    },
+    [cartId, selectedDelivery, request],
+  );
 
-      const data = response.data;
-
-      setPromoValidation(data.promos ?? []);
-      setSelectionValid(data.selectionValid ?? true);
-      setSelectionError(data.selectionError ?? null);
-    } catch (error) {
-      if (requestId !== validationRequestRef.current) {
-        return;
-      }
-
-      console.error("Failed to validate promos:", error);
-
-      setPromoValidation([]);
-      setSelectionValid(false);
-      setSelectionError(null);
-    } finally {
-      if (requestId === validationRequestRef.current) {
-        setValidationLoading(false);
-      }
-    }
-  };
-
-  //Checkout preview API
+  //Recalculates the payment summary (subtotal, product discount, shipping,
+  //shipping discount, and total payment) every time the voucher or courier changes.
   const retrieveCheckoutPreview = useCallback(async () => {
-    if (!cartId || !selectedDelivery) {
-      return;
-    }
+    if (!cartId || !selectedDelivery) return;
 
     setPreviewLoading(true);
 
@@ -412,18 +355,15 @@ function Checkout() {
         endpoint: API_ACTION.CHECKOUT.GET_CHECKOUT_PREVIEW,
         payload: {
           cartId,
-          promoIds,
+          promoIds: appliedPromoIds,
           shippingServiceType: selectedDelivery.shippingServiceType,
         },
         showModal: false,
       });
 
-      if (!response?.success) {
-        return;
-      }
+      if (!response?.success) return;
 
       const data = response.data;
-
       setPaymentSummary({
         subtotal: data.subtotal ?? 0,
         productDiscount: data.productDiscount ?? 0,
@@ -436,39 +376,45 @@ function Checkout() {
     } finally {
       setPreviewLoading(false);
     }
-  }, [cartId, promoIds, selectedDelivery, request]);
+  }, [cartId, appliedPromoIds, selectedDelivery, request]);
 
-  //Reload when promo or delivery changes
+  //Redirect to login if not authenticated, or retrieve cart data
   useEffect(() => {
-    if (!cartId || !selectedDelivery) {
+    if (!isAuthenticated) {
+      navigate(PAGE_ROUTE_PATH.AUTHENTICATION.LOGIN);
       return;
     }
 
+    retrieveCart();
+  }, [isAuthenticated, navigate, retrieveCart]);
+
+  //Update payment summary when cart, courier, or voucher changes
+  useEffect(() => {
     retrieveCheckoutPreview();
-  }, [cartId, promoIds, deliveryId, retrieveCheckoutPreview]);
+  }, [retrieveCheckoutPreview]);
 
+  //Revalidate the voucher every time the draft selection in the modal changes.
   useEffect(() => {
-    if (!voucherModalOpen || !allVouchers.length) {
-      return;
-    }
+    if (!voucherModalOpen || !allVouchers.length) return;
 
     validatePromos(draftPromoIds, allVouchers);
-  }, [draftPromoIds, deliveryId, voucherModalOpen, allVouchers]);
+  }, [draftPromoIds, voucherModalOpen, allVouchers, validatePromos]);
 
-  const openVoucherModal = async () => {
+  // Open the voucher capital by copying the active voucher to the draft state,
+  //then reload the platform and seller voucher lists.
+  const handleOpenVoucherModal = async () => {
     setDraftPromoIds(appliedPromoIds);
-
     setPromoValidation([]);
     setSelectionValid(true);
     setSelectionError(null);
     setVoucherError("");
-
     setVoucherModalOpen(true);
 
     await retrieveAllVouchers();
   };
 
-  const toggleVoucher = (voucherId: number) => {
+  //Add or remove vouchers from the draft selection list.
+  const handleToggleVoucher = (voucherId: number) => {
     setDraftPromoIds((prev) =>
       prev.includes(voucherId)
         ? prev.filter((id) => id !== voucherId)
@@ -476,20 +422,19 @@ function Checkout() {
     );
   };
 
-  const applyVouchers = () => {
-    if (validationLoading || !selectionValid) {
-      return;
-    }
+  //Applies the draft voucher to checkout if the validation result is valid.
+  const handleApplyVouchers = () => {
+    if (validationLoading || !selectionValid) return;
 
     setAppliedPromoIds(draftPromoIds);
     setVoucherModalOpen(false);
   };
 
-  // PAY NOW - Masih dummy
+  // Memproses pembayaran pesanan (saat ini masih simulasi).
   const handlePayNow = () => {
     console.log({
       cartId,
-      promoIds,
+      promoIds: appliedPromoIds,
       shippingServiceType: selectedDelivery?.shippingServiceType,
       paymentId,
       paymentSummary,
@@ -498,7 +443,6 @@ function Checkout() {
     navigate(PAGE_ROUTE_PATH.PAYMENT_PROCESS.PAYMENT_SUCCESS);
   };
 
-  //Loading cart
   if (cartLoading) {
     return (
       <div className="min-h-screen bg-background">
@@ -513,16 +457,10 @@ function Checkout() {
     );
   }
 
-  //Empty cart
   if (!items.length) {
     return (
       <div className="min-h-screen bg-background pb-10">
         <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
-          <BackLink
-            to={PAGE_ROUTE_PATH.PAYMENT_PROCESS.CART}
-            label="Back to Cart"
-          />
-
           <div className="mt-16 flex flex-col items-center justify-center text-center">
             <div className="flex h-20 w-20 items-center justify-center rounded-full bg-accent">
               <Store className="h-8 w-8 text-primary-text/50" />
@@ -567,12 +505,9 @@ function Checkout() {
         <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_380px]">
           <div className="min-w-0">
             <section>
-              <div className="flex items-center justify-between">
-                <h2 className="text-base font-semibold text-primary-text">
-                  Address
-                </h2>
-              </div>
-
+              <h2 className="text-base font-semibold text-primary-text">
+                Address
+              </h2>
               <div className="mt-3 rounded-2xl border border-button/60 bg-background p-4 sm:p-5">
                 <div className="flex gap-3">
                   <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-accent">
@@ -609,68 +544,63 @@ function Checkout() {
               </div>
 
               <div className="mt-3 flex flex-col gap-4">
-                {storeGroups.map((store) => {
-                  return (
-                    <div
-                      key={store.storeId}
-                      className="overflow-hidden rounded-2xl border border-button/60 bg-background"
-                    >
-                      <div className="border-b border-button/40 bg-accent/40 px-4 py-3 sm:px-5">
-                        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                          <div className="flex min-w-0 items-center gap-2">
-                            <Store
-                              size={18}
-                              className="shrink-0 text-primary-text"
-                            />
-                            <span className="truncate text-sm font-semibold text-primary-text">
-                              {store.storeName}
-                            </span>
-                          </div>
-                        </div>
+                {storeGroups.map((store) => (
+                  <div
+                    key={store.storeId}
+                    className="overflow-hidden rounded-2xl border border-button/60 bg-background"
+                  >
+                    <div className="border-b border-button/40 bg-accent/40 px-4 py-3 sm:px-5">
+                      <div className="flex min-w-0 items-center gap-2">
+                        <Store
+                          size={18}
+                          className="shrink-0 text-primary-text"
+                        />
+                        <span className="truncate text-sm font-semibold text-primary-text">
+                          {store.storeName}
+                        </span>
                       </div>
+                    </div>
 
-                      <div className="divide-y divide-button/40">
-                        {store.items.map((item) => (
-                          <div key={item.productId} className="p-4 sm:p-5">
-                            <div className="flex gap-3 sm:gap-4">
-                              <img
-                                src={item.image}
-                                alt={item.name}
-                                className="h-20 w-20 rounded-xl object-cover sm:h-24 sm:w-24"
-                              />
-                              <div className="min-w-0 flex-1">
-                                <p className="text-sm font-medium text-primary-text">
-                                  {item.name}
+                    <div className="divide-y divide-button/40">
+                      {store.items.map((item) => (
+                        <div key={item.productId} className="p-4 sm:p-5">
+                          <div className="flex gap-3 sm:gap-4">
+                            <img
+                              src={item.image}
+                              alt={item.name}
+                              className="h-20 w-20 rounded-xl object-cover sm:h-24 sm:w-24"
+                            />
+                            <div className="min-w-0 flex-1">
+                              <p className="text-sm font-medium text-primary-text">
+                                {item.name}
+                              </p>
+                              <p className="mt-1 text-sm font-semibold text-primary-text">
+                                {formatPrice(item.price)}
+                              </p>
+                              <div className="mt-3 flex items-end justify-between gap-4">
+                                <span className="text-xs text-primary-text/50">
+                                  Qty: {item.quantity}
+                                </span>
+                                <p className="text-sm font-semibold text-primary-text">
+                                  {formatPrice(item.subtotal)}
                                 </p>
-                                <p className="mt-1 text-sm font-semibold text-primary-text">
-                                  {formatPrice(item.price)}
-                                </p>
-                                <div className="mt-3 flex items-end justify-between gap-4">
-                                  <div className="text-xs text-primary-text/50">
-                                    Qty: {item.quantity}
-                                  </div>
-                                  <p className="text-sm font-semibold text-primary-text">
-                                    {formatPrice(item.subtotal)}
-                                  </p>
-                                </div>
                               </div>
                             </div>
                           </div>
-                        ))}
-                      </div>
-
-                      <div className="border-t border-button/40 bg-background px-4 py-3 sm:px-5">
-                        <div className="flex items-center justify-between gap-4 text-sm">
-                          <span className="text-primary-text/60">Subtotal</span>
-
-                          <p className="font-semibold text-primary-text">
-                            {formatPrice(store.subtotal)}
-                          </p>
                         </div>
+                      ))}
+                    </div>
+
+                    <div className="border-t border-button/40 bg-background px-4 py-3 sm:px-5">
+                      <div className="flex items-center justify-between gap-4 text-sm">
+                        <span className="text-primary-text/60">Subtotal</span>
+                        <p className="font-semibold text-primary-text">
+                          {formatPrice(store.subtotal)}
+                        </p>
                       </div>
                     </div>
-                  );
-                })}
+                  </div>
+                ))}
               </div>
             </section>
 
@@ -681,7 +611,7 @@ function Checkout() {
 
               <button
                 type="button"
-                onClick={openVoucherModal}
+                onClick={handleOpenVoucherModal}
                 className="mt-3 flex w-full items-center gap-3 rounded-2xl border border-button/60 bg-background p-4 text-left transition-colors hover:bg-button-hover sm:p-5"
               >
                 <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-accent">
@@ -694,7 +624,6 @@ function Checkout() {
                       <p className="text-sm font-semibold text-primary-text">
                         {appliedPromoIds.length} voucher selected
                       </p>
-
                       <p className="mt-0.5 text-xs text-primary-text/60">
                         Store and platform vouchers
                       </p>
@@ -704,7 +633,6 @@ function Checkout() {
                       <p className="text-sm font-semibold text-primary-text">
                         Select voucher
                       </p>
-
                       <p className="mt-0.5 text-xs text-primary-text/60">
                         Use store vouchers or platform vouchers
                       </p>
@@ -722,10 +650,11 @@ function Checkout() {
             <section className="mt-8">
               <Accordion title="Delivery" defaultOpen>
                 <div className="flex flex-col gap-3 pt-2">
-                  {deliveryOptions.map((option) => (
+                  {DELIVERY_OPTIONS.map((option) => (
                     <div
                       key={option.id}
-                      className={`flex items-center justify-between gap-4 rounded-xl border px-4 py-3 transition-colors ${
+                      onClick={() => setDeliveryId(option.id)}
+                      className={`flex cursor-pointer items-center justify-between gap-4 rounded-xl border px-4 py-3 transition-colors ${
                         deliveryId === option.id
                           ? "border-primary-text bg-accent/40"
                           : "border-button/60 hover:bg-button-hover"
@@ -757,10 +686,11 @@ function Checkout() {
             <section className="mt-4">
               <Accordion title="Payment methods" defaultOpen>
                 <div className="flex flex-col gap-3 pt-2">
-                  {paymentOptions.map((option) => (
+                  {PAYMENT_OPTIONS.map((option) => (
                     <div
                       key={option.id}
-                      className={`rounded-xl border px-4 py-3 transition-colors ${
+                      onClick={() => setPaymentId(option.id)}
+                      className={`cursor-pointer rounded-xl border px-4 py-3 transition-colors ${
                         paymentId === option.id
                           ? "border-primary-text bg-accent/40"
                           : "border-button/60 hover:bg-button-hover"
@@ -796,7 +726,6 @@ function Checkout() {
                   <span className="text-primary-text/60">
                     Total product price
                   </span>
-
                   <span className="text-right font-medium text-primary-text">
                     {formatPrice(paymentSummary.subtotal)}
                   </span>
@@ -804,7 +733,6 @@ function Checkout() {
 
                 <div className="flex items-start justify-between gap-4 text-sm">
                   <span className="text-primary-text/60">Discounts</span>
-
                   <span className="text-right font-medium text-primary-text">
                     {paymentSummary.productDiscount > 0
                       ? `−${formatPrice(paymentSummary.productDiscount)}`
@@ -814,7 +742,6 @@ function Checkout() {
 
                 <div className="flex items-start justify-between gap-4 text-sm">
                   <span className="text-primary-text/60">Shipping cost</span>
-
                   <span className="text-right font-medium text-primary-text">
                     {formatPrice(paymentSummary.shippingCost)}
                   </span>
@@ -824,7 +751,6 @@ function Checkout() {
                   <span className="text-primary-text/60">
                     Shipping Discount
                   </span>
-
                   <span className="text-right font-medium text-primary-text">
                     {paymentSummary.shippingDiscount > 0
                       ? `−${formatPrice(paymentSummary.shippingDiscount)}`
@@ -839,7 +765,6 @@ function Checkout() {
                     <p className="text-sm font-semibold text-primary-text">
                       Total payment
                     </p>
-
                     <p className="mt-1 text-xs text-primary-text/50">
                       Including shipping and discount
                     </p>
@@ -891,8 +816,8 @@ function Checkout() {
         validationLoading={validationLoading}
         error={voucherError}
         onClose={() => setVoucherModalOpen(false)}
-        onToggle={toggleVoucher}
-        onApply={applyVouchers}
+        onToggle={handleToggleVoucher}
+        onApply={handleApplyVouchers}
       />
     </div>
   );

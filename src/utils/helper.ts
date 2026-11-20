@@ -49,3 +49,49 @@ export const sortProducts = <T extends { price: number; name: string }>(
       return sorted;
   }
 };
+
+export interface CartItem {
+  sellerId: number;
+  productId: number;
+  name: string;
+  description: string;
+  category: string;
+  price: number;
+  quantity: number;
+  availableStock: number;
+  remainingStock: number;
+  subtotal: number;
+  image: string;
+}
+
+export interface StoreGroup {
+  storeId: number;
+  storeName: string;
+  sellerId: number;
+  items: CartItem[];
+  subtotal: number;
+}
+
+export const groupItemsByStore = (cartItems: CartItem[]): StoreGroup[] => {
+  const storeMap = new Map<number, StoreGroup>();
+
+  cartItems.forEach((item) => {
+    const sellerId = item.sellerId ?? 0;
+    const existingStore = storeMap.get(sellerId);
+
+    if (existingStore) {
+      existingStore.items.push(item);
+      existingStore.subtotal += item.subtotal;
+    } else {
+      storeMap.set(sellerId, {
+        sellerId,
+        storeId: sellerId,
+        storeName: `Seller #${sellerId}`,
+        items: [item],
+        subtotal: item.subtotal,
+      });
+    }
+  });
+
+  return Array.from(storeMap.values());
+};
