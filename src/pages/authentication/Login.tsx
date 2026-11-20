@@ -6,6 +6,7 @@ import {
   PAGE_ROUTE_PATH,
   MODAL_TITLE,
   MESSAGE,
+  DEFAULT_VALUE,
 } from "../../../config";
 import { Button, InputText } from "../../components/custom";
 import { useModal } from "../../hooks/useModal";
@@ -24,11 +25,11 @@ interface LoginForm {
 }
 
 function LoginPage() {
+  const { handleLoginSuccess } = useAuth();
+  const { request } = useApi();
   const navigate = useNavigate();
   const location = useLocation();
   const { handleOpenModalAlert } = useModal();
-  const { handleLoginSuccess } = useAuth();
-  const { request } = useApi();
 
   const [form, setForm] = useState<LoginForm>({
     email: { ...INIT_FIELD.inputText },
@@ -135,6 +136,7 @@ function LoginPage() {
             errorMessage={form.email.message}
             onChange={handleChangeForm}
             mandatory
+            maxLength={DEFAULT_VALUE.AUTHENTICATION.EMAIL_MAX_LENGTH}
           />
           <div className="relative">
             <InputText
@@ -146,6 +148,7 @@ function LoginPage() {
               errorMessage={form.password.message}
               onChange={handleChangeForm}
               mandatory
+              maxLength={DEFAULT_VALUE.AUTHENTICATION.PHONE_NUMBER_MAX_LENGTH}
             />
           </div>
         </div>

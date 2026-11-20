@@ -7,6 +7,7 @@ import {
   MESSAGE,
   MODAL_TITLE,
   PAGE_ROUTE_PATH,
+  DEFAULT_VALUE,
 } from "../../../../../config";
 import {
   Button,
@@ -19,6 +20,7 @@ import {
   validateValue,
   type FormField,
 } from "../../../../utils/validation";
+import { getTodayString } from "../../../../utils/helper";
 import { useApi } from "../../../../api/useApi";
 import { useAuth } from "../../../../contexts/AuthContext";
 import { useModal } from "../../../../contexts/ModalContext";
@@ -35,14 +37,7 @@ interface AddVoucherForm {
   voucherAmount: FormField;
   startDate: FormField;
   endDate: FormField;
-  isStackable: FormField;
 }
-
-const MIN_AMOUNT = 1_000;
-const MAX_AMOUNT = 100_000_000;
-const MAX_VOUCHER_AMOUNT = 10_000;
-
-const NUMERIC_FIELDS = ["discountPercent", "voucherAmount"];
 
 const voucherTypeOptions = [
   {
@@ -55,23 +50,10 @@ const voucherTypeOptions = [
   },
 ];
 
-const stackableOptions = [
-  { label: "Yes", value: "true" },
-  { label: "No", value: "false" },
-];
-
-function getTodayString() {
-  const now = new Date();
-  const month = String(now.getMonth() + 1).padStart(2, "0");
-  const day = String(now.getDate()).padStart(2, "0");
-
-  return `${now.getFullYear()}-${month}-${day}`;
-}
-
 function AddVoucher() {
-  const navigate = useNavigate();
-  const { request } = useApi();
   const { user } = useAuth();
+  const { request } = useApi();
+  const navigate = useNavigate();
   const { handleOpenModalAlert } = useModal();
 
   const [isLoading, setIsLoading] = useState(false);
@@ -86,7 +68,6 @@ function AddVoucher() {
     voucherAmount: { ...INIT_FIELD.inputText },
     startDate: { ...INIT_FIELD.inputText },
     endDate: { ...INIT_FIELD.inputText },
-    isStackable: { ...INIT_FIELD.inputText, value: "false" },
   });
 
   const voucherType = form.type.value as VoucherType | "";
@@ -96,6 +77,7 @@ function AddVoucher() {
   ) => {
     const { name, value } = event.target;
 
+    const NUMERIC_FIELDS = ["discountPercent", "voucherAmount"];
     if (NUMERIC_FIELDS.includes(name) && !/^\d*$/.test(value)) {
       return;
     }
@@ -144,8 +126,8 @@ function AddVoucher() {
       newForm.minPayment = validateRequired(newForm.minPayment);
       if (!newForm.minPayment.statusErr) {
         newForm.minPayment = validateValue(newForm.minPayment, {
-          min: MIN_AMOUNT,
-          max: MAX_AMOUNT,
+          min: DEFAULT_VALUE.ADD_VOUCHER.MIN_AMOUNT,
+          max: DEFAULT_VALUE.ADD_VOUCHER.MAX_AMOUNT,
           type: "price",
         });
       }
@@ -157,8 +139,8 @@ function AddVoucher() {
         newForm.discountAmount = validateRequired(newForm.discountAmount);
         if (!newForm.discountAmount.statusErr) {
           newForm.discountAmount = validateValue(newForm.discountAmount, {
-            min: MIN_AMOUNT,
-            max: MAX_AMOUNT,
+            min: DEFAULT_VALUE.ADD_VOUCHER.MIN_AMOUNT,
+            max: DEFAULT_VALUE.ADD_VOUCHER.MAX_AMOUNT,
             type: "price",
           });
         }
@@ -198,8 +180,8 @@ function AddVoucher() {
         newForm.maxDiscount = validateRequired(newForm.maxDiscount);
         if (!newForm.maxDiscount.statusErr) {
           newForm.maxDiscount = validateValue(newForm.maxDiscount, {
-            min: MIN_AMOUNT,
-            max: MAX_AMOUNT,
+            min: DEFAULT_VALUE.ADD_VOUCHER.MIN_AMOUNT,
+            max: DEFAULT_VALUE.ADD_VOUCHER.MAX_AMOUNT,
             type: "price",
           });
         }
@@ -213,7 +195,7 @@ function AddVoucher() {
       if (!newForm.voucherAmount.statusErr) {
         newForm.voucherAmount = validateValue(newForm.voucherAmount, {
           min: 1,
-          max: MAX_VOUCHER_AMOUNT,
+          max: DEFAULT_VALUE.ADD_VOUCHER.MAX_VOUCHER_AMOUNT,
           type: "number",
         });
       }
@@ -230,7 +212,7 @@ function AddVoucher() {
         newForm.startDate = {
           ...newForm.startDate,
           statusErr: true,
-          message: "Start date can't be in the past",
+          message: MESSAGE.START_DATE_IN_THE_PAST,
         };
       }
 
@@ -247,16 +229,11 @@ function AddVoucher() {
         newForm.endDate = {
           ...newForm.endDate,
           statusErr: true,
-          message: "End date can't be before the start date",
+          message: MESSAGE.END_DATE_BEFORE_START_DATE,
         };
       }
 
       if (newForm.endDate.statusErr) {
-        isValid = false;
-      }
-
-      newForm.isStackable = validateRequired(newForm.isStackable);
-      if (newForm.isStackable.statusErr) {
         isValid = false;
       }
     }
@@ -265,6 +242,7 @@ function AddVoucher() {
     return { isValid, form: newForm };
   };
 
+  //Add Voucher
   const handleSubmit = async () => {
     const { isValid, form: validatedForm } = validateForm();
 
@@ -294,7 +272,7 @@ function AddVoucher() {
           voucherType === "percent"
             ? Number(validatedForm.maxDiscount.value)
             : null,
-        isStackable: validatedForm.isStackable.value === "true",
+        isStackable: true,
         startsAt: startDate.toISOString(),
         endsAt: endDate.toISOString(),
       };
@@ -307,6 +285,11 @@ function AddVoucher() {
       });
 
       if (response?.success) {
+        handleOpenModalAlert({
+          title: MODAL_TITLE.SUCCESS,
+          message: MESSAGE.ADD_VOUCHER_SUCCESS,
+        });
+
         navigate(PAGE_ROUTE_PATH.SELLER.MANAGE_VOUCHER);
       } else {
         handleOpenModalAlert({
@@ -335,7 +318,7 @@ function AddVoucher() {
           error={form.name.statusErr}
           errorMessage={form.name.message}
           onChange={handleChangeForm}
-          maxLength={60}
+          maxLength={10}
           mandatory
         />
         <InputSelect
@@ -359,8 +342,8 @@ function AddVoucher() {
               onValueChange={(value) =>
                 handleCurrencyChange("minPayment", value)
               }
-              min={MIN_AMOUNT}
-              max={MAX_AMOUNT}
+              min={DEFAULT_VALUE.ADD_VOUCHER.MIN_AMOUNT}
+              max={DEFAULT_VALUE.ADD_VOUCHER.MAX_AMOUNT}
               error={form.minPayment.statusErr}
               errorMessage={form.minPayment.message}
               mandatory
@@ -374,8 +357,8 @@ function AddVoucher() {
                 onValueChange={(value) =>
                   handleCurrencyChange("discountAmount", value)
                 }
-                min={MIN_AMOUNT}
-                max={MAX_AMOUNT}
+                min={DEFAULT_VALUE.ADD_VOUCHER.MIN_AMOUNT}
+                max={DEFAULT_VALUE.ADD_VOUCHER.MAX_AMOUNT}
                 error={form.discountAmount.statusErr}
                 errorMessage={form.discountAmount.message}
                 mandatory
@@ -401,8 +384,8 @@ function AddVoucher() {
                   onValueChange={(value) =>
                     handleCurrencyChange("maxDiscount", value)
                   }
-                  min={MIN_AMOUNT}
-                  max={MAX_AMOUNT}
+                  min={DEFAULT_VALUE.ADD_VOUCHER.MIN_AMOUNT}
+                  max={DEFAULT_VALUE.ADD_VOUCHER.MAX_AMOUNT}
                   error={form.maxDiscount.statusErr}
                   errorMessage={form.maxDiscount.message}
                   mandatory
@@ -417,7 +400,7 @@ function AddVoucher() {
               error={form.voucherAmount.statusErr}
               errorMessage={form.voucherAmount.message}
               onChange={handleChangeForm}
-              maxLength={5}
+              maxLength={4}
               mandatory
             />
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
@@ -440,17 +423,6 @@ function AddVoucher() {
                 value={form.endDate.value}
                 error={form.endDate.statusErr}
                 errorMessage={form.endDate.message}
-                onChange={handleChangeForm}
-                mandatory
-              />
-              <InputSelect
-                name="isStackable"
-                label="Can combined with other promotions?"
-                placeholder="Select option"
-                options={stackableOptions}
-                value={form.isStackable.value}
-                error={form.isStackable.statusErr}
-                errorMessage={form.isStackable.message}
                 onChange={handleChangeForm}
                 mandatory
               />

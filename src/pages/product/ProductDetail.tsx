@@ -13,7 +13,7 @@ import {
   MODAL_TITLE,
   PAGE_ROUTE_PATH,
 } from "../../../config";
-import { formatPrice } from "../../utils/formatPrice";
+import { formatPrice } from "../../utils/helper";
 import { Button, StepperButton } from "../../components/custom";
 import { useApi } from "../../api/useApi";
 import { useAuth } from "../../contexts/AuthContext";
@@ -42,12 +42,11 @@ interface CartItem {
 }
 
 function ProductDetail() {
+  const { isAuthenticated, isAuthLoading } = useAuth();
+  const { request } = useApi();
   const { id } = useParams();
   const navigate = useNavigate();
   const location = useLocation();
-
-  const { request } = useApi();
-  const { isAuthenticated, isAuthLoading } = useAuth();
   const { handleOpenModalAlert } = useModal();
 
   const [product, setProduct] = useState<Product | null>(null);
@@ -175,12 +174,10 @@ function ProductDetail() {
     const checkClamped = () => {
       const el = descriptionRef.current;
       if (!el) return;
-
       setIsClamped(el.scrollHeight > el.clientHeight + 1);
     };
 
     checkClamped();
-
     window.addEventListener("resize", checkClamped);
 
     return () => {
@@ -264,15 +261,12 @@ function ProductDetail() {
     return (
       <div className="mx-auto flex min-h-[50vh] w-[calc(100%-32px)] max-w-6xl flex-col items-center justify-center gap-4 py-10">
         <Package className="h-14 w-14 text-primary-text/30" />
-
         <h2 className="text-xl font-semibold text-primary-text">
           Product Not Found
         </h2>
-
         <p className="text-sm text-primary-text/60">
           Sorry, this product is unavailable.
         </p>
-
         <Button variant="outline" onClick={() => navigate(-1)}>
           <ArrowLeft className="mr-2 inline h-4 w-4" />
           Go Back

@@ -4,11 +4,12 @@ import { Button } from "../../custom";
 
 interface CategoryPillsProps {
   items: string[];
+  activeItem?: string;
+  onSelect?: (item: string) => void;
 }
 
-function CategoryPills({ items }: CategoryPillsProps) {
+function CategoryPills({ items, activeItem, onSelect }: CategoryPillsProps) {
   const scrollRef = useRef<HTMLDivElement>(null);
-
   const [canScrollLeft, setCanScrollLeft] = useState(false);
   const [canScrollRight, setCanScrollRight] = useState(false);
 
@@ -61,11 +62,21 @@ function CategoryPills({ items }: CategoryPillsProps) {
           canScrollLeft ? "pl-10" : ""
         } ${canScrollRight ? "pr-10" : ""}`}
       >
-        {items.map((pill) => (
-          <div key={pill} className="shrink-0 snap-start">
-            <Button variant="outline">{pill}</Button>
-          </div>
-        ))}
+        {items.map((pill) => {
+          const isActive =
+            activeItem?.toLowerCase() === pill.trim().toLowerCase();
+
+          return (
+            <div key={pill} className="shrink-0 snap-start">
+              <Button
+                variant={isActive ? "bold" : "outline"}
+                onClick={() => onSelect?.(pill)}
+              >
+                {pill}
+              </Button>
+            </div>
+          );
+        })}
       </div>
 
       {canScrollRight && (

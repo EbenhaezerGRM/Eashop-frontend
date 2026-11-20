@@ -11,6 +11,7 @@ import {
 import { heroImage } from "../../assets";
 import { useApi } from "../../api/useApi";
 import { useModal } from "../../hooks/useModal";
+import { sortProducts } from "../../utils/helper";
 
 const sortOptions = [
   { label: "Price: Lowest to Highest", value: "price-asc" },
@@ -64,27 +65,7 @@ function SearchProduct() {
     };
   }, [query, request]);
 
-  const results = useMemo(() => {
-    const sortedProducts = [...products];
-
-    if (sort === "price-asc") {
-      sortedProducts.sort((a, b) => a.price - b.price);
-    }
-
-    if (sort === "price-desc") {
-      sortedProducts.sort((a, b) => b.price - a.price);
-    }
-
-    if (sort === "name-asc") {
-      sortedProducts.sort((a, b) => a.name.localeCompare(b.name));
-    }
-
-    if (sort === "name-desc") {
-      sortedProducts.sort((a, b) => b.name.localeCompare(a.name));
-    }
-
-    return sortedProducts;
-  }, [products, sort]);
+  const results = useMemo(() => sortProducts(products, sort), [products, sort]);
 
   const handleClearSearch = () => {
     const next = new URLSearchParams(searchParams);

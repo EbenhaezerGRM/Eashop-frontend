@@ -4,13 +4,19 @@ import {
   Ticket,
   ChevronRight,
   Store,
-  ArrowLeft,
   ClipboardList,
 } from "lucide-react";
 import { useEffect, useState } from "react";
-import { PAGE_ROUTE_PATH } from "../../../../config";
-import { formatPrice } from "../../../utils/formatPrice";
+import {
+  API_ACTION,
+  MESSAGE,
+  MODAL_TITLE,
+  PAGE_ROUTE_PATH,
+} from "../../../../config";
+import { formatDate, formatPrice } from "../../../utils/helper";
 import { useApi } from "../../../api/useApi";
+import { BackLink } from "../../../components/custom";
+import { useModal } from "../../../contexts/ModalContext";
 
 const sellerMenus = [
   {
@@ -54,31 +60,34 @@ interface SellerOrder {
 
 function SellerDashboard() {
   const { request } = useApi();
+  const { handleOpenModalAlert } = useModal();
 
   const [orders, setOrders] = useState<SellerOrder[]>([]);
   const [isLoadingOrders, setIsLoadingOrders] = useState(false);
-  const [orderError, setOrderError] = useState("");
-
+  const [isLoadingProfile, setIsLoadingProfile] = useState(false);
   const [sellerProfile, setSellerProfile] = useState<SellerProfile | null>(
     null,
   );
 
-  const [isLoadingProfile, setIsLoadingProfile] = useState(false);
-
+  //Get seller profile me
   const retrieveSellerProfile = async () => {
     setIsLoadingProfile(true);
 
     try {
       const response = await request({
         method: "GET",
-        endpoint: "/sellers/me/profile",
+        endpoint: API_ACTION.SELLER.PROFILE_ME,
+        showModal: false,
       });
 
       if (response?.success) {
         setSellerProfile(response.data);
+      } else {
+        handleOpenModalAlert({
+          title: MODAL_TITLE.FAILED,
+          message: MESSAGE.RETREVE_DATA_FAILED,
+        });
       }
-    } catch (error) {
-      console.error("Failed to retrieve seller profile:", error);
     } finally {
       setIsLoadingProfile(false);
     }
@@ -87,29 +96,10 @@ function SellerDashboard() {
   // Order History API Integration
   const retrieveOrderHistory = async () => {
     setIsLoadingOrders(true);
-    setOrderError("");
 
     try {
-      /*
-       * TODO: Integrate Seller Order History API
-       *
-       * Example:
-       *
-       * const response = await request({
-       *   method: "GET",
-       *   endpoint: API_ACTION.SELLER.GET_ORDERS,
-       * });
-       *
-       * if (response?.success) {
-       *   setOrders(response.data || []);
-       * }
-       */
-
       // Temporary empty data until API is integrated
       setOrders([]);
-    } catch (error) {
-      console.error("Failed to retrieve seller orders:", error);
-      setOrderError("Failed to load order history.");
     } finally {
       setIsLoadingOrders(false);
     }
@@ -157,28 +147,11 @@ function SellerDashboard() {
     );
   };
 
-  // Render Order History
   const renderOrderHistory = () => {
     if (isLoadingOrders) {
       return (
         <div className="py-12 text-center text-sm text-primary-text/60">
           Loading orders...
-        </div>
-      );
-    }
-
-    if (orderError) {
-      return (
-        <div className="py-12 text-center">
-          <p className="text-sm text-red-500">{orderError}</p>
-
-          <button
-            type="button"
-            onClick={retrieveOrderHistory}
-            className="mt-3 text-sm font-medium text-primary-text underline"
-          >
-            Try Again
-          </button>
         </div>
       );
     }
@@ -189,9 +162,7 @@ function SellerDashboard() {
           <div className="flex h-14 w-14 items-center justify-center rounded-full bg-accent">
             <ClipboardList className="h-6 w-6 text-primary-text/60" />
           </div>
-
           <p className="mt-4 font-medium text-primary-text">No orders yet</p>
-
           <p className="mt-1 text-sm text-primary-text/60">
             Orders from your customers will appear here.
           </p>
@@ -211,15 +182,9 @@ function SellerDashboard() {
                   <p className="text-sm font-semibold text-primary-text">
                     Order #{order.id}
                   </p>
-
                   <p className="mt-1 text-xs text-primary-text/60">
-                    {new Date(order.createdAt).toLocaleDateString("id-ID", {
-                      day: "numeric",
-                      month: "long",
-                      year: "numeric",
-                    })}
+                    {formatDate(order.createdAt)}
                   </p>
-
                   <p className="mt-1 text-sm text-primary-text">
                     Customer: {order.customerName}
                   </p>
@@ -240,12 +205,10 @@ function SellerDashboard() {
                   >
                     <div className="min-w-0">
                       <p className="text-primary-text">{item.productName}</p>
-
                       <p className="text-xs text-primary-text/60">
                         {item.quantity} × {formatPrice(item.unitPrice)}
                       </p>
                     </div>
-
                     <p className="shrink-0 font-medium text-primary-text">
                       {formatPrice(item.lineSubtotal)}
                     </p>
@@ -257,7 +220,6 @@ function SellerDashboard() {
                 <span className="text-sm text-primary-text/60">
                   Order Total
                 </span>
-
                 <span className="font-semibold text-primary-text">
                   {formatPrice(order.totalPayable)}
                 </span>
@@ -271,19 +233,12 @@ function SellerDashboard() {
 
   return (
     <div className="mx-auto w-[calc(100%-32px)] max-w-4xl py-10">
-      <Link
-        to={PAGE_ROUTE_PATH.PROFILE.PROFILE}
-        className="inline-flex items-center gap-1.5 text-sm text-primary-text/70 transition-colors hover:text-primary-text"
-      >
-        <ArrowLeft className="h-4 w-4" />
-        Back to Profile
-      </Link>
+      <BackLink to={PAGE_ROUTE_PATH.PROFILE.PROFILE} label="Back to Profile" />
 
       <div className="mt-2 flex items-center gap-3">
         <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-accent text-primary-text">
           <Store className="h-6 w-6" />
         </div>
-
         <div>
           <p className="text-sm text-primary-text/60">Seller Dashboard</p>
           <h1 className="text-xl font-bold text-primary-text">
@@ -302,7 +257,6 @@ function SellerDashboard() {
       <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2">
         {sellerMenus.map((menu) => {
           const Icon = menu.icon;
-
           return (
             <Link
               key={menu.path}
@@ -336,7 +290,6 @@ function SellerDashboard() {
               Orders received from your customers
             </p>
           </div>
-
           <button
             type="button"
             onClick={retrieveOrderHistory}

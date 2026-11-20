@@ -1,7 +1,7 @@
 import { Link } from "react-router";
 import { ShoppingCart } from "lucide-react";
 import { Button } from "../index";
-import { formatPrice } from "../../../utils/formatPrice";
+import { formatPrice } from "../../../utils/helper";
 import { PAGE_ROUTE_PATH } from "../../../../config";
 
 export interface Product {

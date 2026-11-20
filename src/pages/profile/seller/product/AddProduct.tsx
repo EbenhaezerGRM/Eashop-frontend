@@ -7,6 +7,8 @@ import {
   MESSAGE,
   MODAL_TITLE,
   PAGE_ROUTE_PATH,
+  DEFAULT_VALUE,
+  CATEGORY,
 } from "../../../../../config";
 import {
   Button,
@@ -38,16 +40,10 @@ interface CreateProductPayload {
   stock: number;
 }
 
-const MIN_PRICE = 1_000;
-const MAX_PRICE = 100_000_000;
-
-const categoryOptions = [
-  { label: "Fashion", value: "Fashion" },
-  { label: "Accessories", value: "Accessories" },
-  { label: "Healthcare", value: "Healthcare" },
-  { label: "Electronic", value: "Electronic" },
-  { label: "Other", value: "Other" },
-];
+const categoryOptions = CATEGORY.map((item) => ({
+  label: item,
+  value: item,
+}));
 
 function AddProduct() {
   const navigate = useNavigate();
@@ -112,8 +108,8 @@ function AddProduct() {
     newForm.quantity = validateRequired(newForm.quantity);
     if (!newForm.quantity.statusErr) {
       newForm.quantity = validateValue(newForm.quantity, {
-        min: 1,
-        max: 1000,
+        min: DEFAULT_VALUE.ADD_PRODUCT.MIN_PRODUCT_AMOUNT,
+        max: DEFAULT_VALUE.ADD_PRODUCT.MAX_PRODUCT_AMOUNT,
         type: "number",
       });
     }
@@ -125,8 +121,8 @@ function AddProduct() {
     newForm.price = validateRequired(newForm.price);
     if (!newForm.price.statusErr) {
       newForm.price = validateValue(newForm.price, {
-        min: MIN_PRICE,
-        max: MAX_PRICE,
+        min: DEFAULT_VALUE.ADD_PRODUCT.MIN_PRICE,
+        max: DEFAULT_VALUE.ADD_PRODUCT.MAX_PRICE,
         type: "price",
       });
     }
@@ -148,6 +144,7 @@ function AddProduct() {
     };
   };
 
+  //Add product
   const handleSubmit = async () => {
     const { isValid, form: validatedForm } = validateForm();
 
@@ -174,6 +171,11 @@ function AddProduct() {
       });
 
       if (response?.success) {
+        handleOpenModalAlert({
+          title: MODAL_TITLE.SUCCESS,
+          message: MESSAGE.ADD_PRODUCT_SUCCESS,
+        });
+
         navigate(PAGE_ROUTE_PATH.SELLER.MANAGE_PRODUCT);
       } else {
         handleOpenModalAlert({
@@ -202,7 +204,7 @@ function AddProduct() {
           error={form.title.statusErr}
           errorMessage={form.title.message}
           onChange={handleChangeForm}
-          maxLength={100}
+          maxLength={30}
           mandatory
         />
         <InputText
@@ -230,8 +232,8 @@ function AddProduct() {
           label="Price"
           value={form.price.value}
           onValueChange={handlePriceChange}
-          min={MIN_PRICE}
-          max={MAX_PRICE}
+          min={DEFAULT_VALUE.ADD_PRODUCT.MIN_PRICE}
+          max={DEFAULT_VALUE.ADD_PRODUCT.MAX_PRICE}
           error={form.price.statusErr}
           errorMessage={form.price.message}
           mandatory

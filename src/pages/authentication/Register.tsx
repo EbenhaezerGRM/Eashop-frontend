@@ -6,6 +6,7 @@ import {
   PAGE_ROUTE_PATH,
   MODAL_TITLE,
   MESSAGE,
+  DEFAULT_VALUE,
 } from "../../../config";
 import { Button, InputText } from "../../components/custom";
 import { useModal } from "../../hooks/useModal";
@@ -80,8 +81,8 @@ function Register() {
     newForm.phoneNumber = validateRequired(newForm.phoneNumber);
     if (!newForm.phoneNumber.statusErr) {
       newForm.phoneNumber = validateLength(newForm.phoneNumber, {
-        min: 10,
-        max: 12,
+        min: DEFAULT_VALUE.AUTHENTICATION.PHONE_NUMBER_MIN_LENGTH,
+        max: DEFAULT_VALUE.AUTHENTICATION.PHONE_NUMBER_MAX_LENGTH,
       });
     }
     if (newForm.phoneNumber.statusErr) {
@@ -96,7 +97,7 @@ function Register() {
     newForm.password = validateRequired(newForm.password);
     if (!newForm.password.statusErr) {
       newForm.password = validateLength(newForm.password, {
-        min: 8,
+        min: DEFAULT_VALUE.AUTHENTICATION.PASSWORD_MIN_LENGTH,
       });
     }
     if (newForm.password.statusErr) {
@@ -199,7 +200,7 @@ function Register() {
               error={form.fullName.statusErr}
               errorMessage={form.fullName.message}
               onChange={handleChangeForm}
-              maxLength={50}
+              maxLength={DEFAULT_VALUE.AUTHENTICATION.NAME_MAX_LENGTH}
               mandatory
             />
             <InputText
@@ -209,7 +210,7 @@ function Register() {
               error={form.email.statusErr}
               errorMessage={form.email.message}
               onChange={handleChangeForm}
-              maxLength={50}
+              maxLength={DEFAULT_VALUE.AUTHENTICATION.EMAIL_MAX_LENGTH}
               mandatory
             />
             <InputText
@@ -219,7 +220,7 @@ function Register() {
               error={form.phoneNumber.statusErr}
               errorMessage={form.phoneNumber.message}
               onChange={handleChangeForm}
-              maxLength={12}
+              maxLength={DEFAULT_VALUE.AUTHENTICATION.PHONE_NUMBER_MAX_LENGTH}
               mandatory
             />
             <InputText
@@ -229,7 +230,7 @@ function Register() {
               error={form.password.statusErr}
               errorMessage={form.password.message}
               onChange={handleChangeForm}
-              maxLength={15}
+              maxLength={DEFAULT_VALUE.AUTHENTICATION.PASSWORD_MAX_LENGTH}
               mandatory
             />
 
@@ -245,7 +246,7 @@ function Register() {
                   error={form.street.statusErr}
                   errorMessage={form.street.message}
                   onChange={handleChangeForm}
-                  maxLength={150}
+                  maxLength={100}
                   mandatory
                 />
                 <InputText
@@ -255,7 +256,7 @@ function Register() {
                   error={form.city.statusErr}
                   errorMessage={form.city.message}
                   onChange={handleChangeForm}
-                  maxLength={50}
+                  maxLength={20}
                   mandatory
                 />
                 <InputText
@@ -265,7 +266,7 @@ function Register() {
                   error={form.province.statusErr}
                   errorMessage={form.province.message}
                   onChange={handleChangeForm}
-                  maxLength={50}
+                  maxLength={20}
                   mandatory
                 />
                 <InputText
@@ -275,7 +276,7 @@ function Register() {
                   error={form.district.statusErr}
                   errorMessage={form.district.message}
                   onChange={handleChangeForm}
-                  maxLength={50}
+                  maxLength={20}
                   mandatory
                 />
                 <InputText

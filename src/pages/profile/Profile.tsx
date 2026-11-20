@@ -12,12 +12,18 @@ import {
   CalendarDays,
   Plus,
   LoaderCircle,
-  X,
 } from "lucide-react";
-import { PAGE_ROUTE_PATH, API_ACTION } from "../../../config";
-import { formatPrice } from "../../utils/formatPrice";
+import {
+  PAGE_ROUTE_PATH,
+  API_ACTION,
+  MODAL_TITLE,
+  MESSAGE,
+} from "../../../config";
+import { formatDate, formatPrice } from "../../utils/helper";
 import { useAuth } from "../../contexts/AuthContext";
 import { useApi } from "../../api/useApi";
+import SellerRegisterModal from "./SellerRegisterModal";
+import { useModal } from "../../contexts/ModalContext";
 
 interface OrderItem {
   productName: string;
@@ -39,29 +45,15 @@ interface Order {
   items: OrderItem[];
 }
 
-interface SellerRegisterForm {
-  storeName: string;
-  description: string;
-}
-
 function Profile() {
-  const navigate = useNavigate();
-
-  const { user, handleLogout, handleSetUser } = useAuth();
+  const { user, handleLogout } = useAuth();
   const { request } = useApi();
+  const navigate = useNavigate();
+  const { handleOpenModalAlert } = useModal();
 
   const [orders, setOrders] = useState<Order[]>([]);
   const [isLoadingOrders, setIsLoadingOrders] = useState(false);
-
   const [isSellerModalOpen, setIsSellerModalOpen] = useState(false);
-  const [isRegisteringSeller, setIsRegisteringSeller] = useState(false);
-
-  const [sellerForm, setSellerForm] = useState<SellerRegisterForm>({
-    storeName: "",
-    description: "",
-  });
-
-  const [sellerFormError, setSellerFormError] = useState("");
 
   const initial = user?.name?.trim().charAt(0).toUpperCase() || "?";
   const address = user?.addresses?.[0];
@@ -77,7 +69,7 @@ function Profile() {
         .join(", ")
     : "No address available";
 
-  //Order history
+  // Order history
   useEffect(() => {
     const fetchOrders = async () => {
       setIsLoadingOrders(true);
@@ -94,10 +86,11 @@ function Profile() {
           setOrders(response.data || []);
         } else {
           setOrders([]);
+          handleOpenModalAlert({
+            title: MODAL_TITLE.FAILED,
+            message: MESSAGE.RETREVE_DATA_FAILED,
+          });
         }
-      } catch (error) {
-        console.error("Failed to retrieve order history:", error);
-        setOrders([]);
       } finally {
         setIsLoadingOrders(false);
       }
@@ -106,7 +99,7 @@ function Profile() {
     fetchOrders();
   }, []);
 
-  //Logout
+  // Logout
   const handleClickLogout = () => {
     handleLogout();
 
@@ -115,106 +108,12 @@ function Profile() {
     });
   };
 
-  //Seller register modal
-  const handleOpenSellerModal = () => {
-    setSellerForm({
-      storeName: "",
-      description: "",
-    });
-
-    setSellerFormError("");
-    setIsSellerModalOpen(true);
-  };
-
-  const handleCloseSellerModal = () => {
-    if (isRegisteringSeller) return;
-
-    setIsSellerModalOpen(false);
-    setSellerFormError("");
-  };
-
-  const handleChangeSellerForm = (
-    field: keyof SellerRegisterForm,
-    value: string,
-  ) => {
-    setSellerForm((prev) => ({
-      ...prev,
-      [field]: value,
-    }));
-
-    setSellerFormError("");
-  };
-
-  //Register seller
-  const handleRegisterSeller = async () => {
-    const storeName = sellerForm.storeName.trim();
-    const description = sellerForm.description.trim();
-
-    if (!storeName) {
-      setSellerFormError("Store Name is required.");
-      return;
-    }
-
-    if (!description) {
-      setSellerFormError("Description is required.");
-      return;
-    }
-
-    setIsRegisteringSeller(true);
-    setSellerFormError("");
-
-    try {
-      const registerResponse = await request({
-        method: "POST",
-        endpoint: API_ACTION.SELLER.REGISTER,
-        payload: {
-          storeName,
-          description,
-        },
-      });
-
-      if (!registerResponse?.success) {
-        setSellerFormError(
-          registerResponse?.message || "Failed to create seller account.",
-        );
-
-        return;
-      }
-
-      //Refresh current user
-      const userResponse = await request({
-        method: "GET",
-        endpoint: API_ACTION.AUTHENTICATION.GET_CURRENT_USER,
-        payload: {},
-        showModal: false,
-      });
-
-      if (
-        userResponse?.success &&
-        userResponse.data?.sellerId != null &&
-        userResponse.data.sellerId !== 0
-      ) {
-        handleSetUser(userResponse.data);
-        setIsSellerModalOpen(false);
-
-        setSellerForm({
-          storeName: "",
-          description: "",
-        });
-      }
-    } catch (error) {
-      console.error("Failed to register seller:", error);
-    } finally {
-      setIsRegisteringSeller(false);
-    }
-  };
-
-  //Seller button
+  // Seller button
   const handleClickSellerPage = () => {
     navigate(PAGE_ROUTE_PATH.SELLER.SELLER_DASHBOARD);
   };
 
-  //Order status
+  // Order status
   const getOrderStatus = (status: string) => {
     const statusMap: Record<
       string,
@@ -257,15 +156,6 @@ function Profile() {
     );
   };
 
-  //Date format
-  const formatOrderDate = (date: string) => {
-    return new Date(date).toLocaleDateString("id-ID", {
-      day: "numeric",
-      month: "long",
-      year: "numeric",
-    });
-  };
-
   return (
     <div className="mx-auto w-[calc(100%-32px)] max-w-4xl py-10">
       <section className="rounded-2xl border border-button/60 bg-background p-5">
@@ -274,7 +164,6 @@ function Profile() {
             <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-primary-text text-2xl font-bold text-background">
               {initial}
             </div>
-
             <div className="min-w-0">
               <p className="text-xs text-primary-text/60">Account</p>
               <h1 className="truncate text-xl font-bold text-primary-text">
@@ -351,7 +240,7 @@ function Profile() {
 
               <button
                 type="button"
-                onClick={handleOpenSellerModal}
+                onClick={() => setIsSellerModalOpen(true)}
                 className="flex shrink-0 items-center justify-center gap-2 rounded-xl bg-primary-text px-4 py-3 text-sm font-semibold text-background transition-colors hover:opacity-90"
               >
                 <Plus className="h-4 w-4" />
@@ -362,7 +251,7 @@ function Profile() {
             <button
               type="button"
               onClick={handleClickSellerPage}
-              className="group flex w-full items-center gap-4 rounded-xl "
+              className="group flex w-full items-center gap-4 rounded-xl"
             >
               <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-accent text-primary-text">
                 <Store className="h-5 w-5" />
@@ -418,7 +307,7 @@ function Profile() {
                       </p>
                       <div className="mt-1 flex items-center gap-1.5 text-xs text-primary-text/60">
                         <CalendarDays className="h-3.5 w-3.5" />
-                        {formatOrderDate(order.createdAt)}
+                        {formatDate(order.createdAt)}
                       </div>
                     </div>
                     <span
@@ -464,98 +353,10 @@ function Profile() {
         )}
       </section>
 
-      {isSellerModalOpen && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4"
-          onClick={handleCloseSellerModal}
-        >
-          <div
-            className="w-full max-w-md rounded-2xl bg-background p-5 shadow-xl"
-            onClick={(event) => event.stopPropagation()}
-          >
-            <div className="flex items-center justify-between">
-              <h2 className="text-lg font-bold text-primary-text">
-                Create Seller Account
-              </h2>
-              <button
-                type="button"
-                onClick={handleCloseSellerModal}
-                disabled={isRegisteringSeller}
-                className="rounded-lg p-1 text-primary-text/60 transition-colors hover:bg-button-hover"
-              >
-                <X className="h-5 w-5" />
-              </button>
-            </div>
-
-            <p className="mt-2 text-sm text-primary-text/60">
-              Create your store to start selling products on Eashop.
-            </p>
-
-            <div className="mt-5">
-              <label className="mb-2 block text-sm font-medium text-primary-text">
-                Store Name
-              </label>
-
-              <input
-                type="text"
-                value={sellerForm.storeName}
-                onChange={(event) =>
-                  handleChangeSellerForm("storeName", event.target.value)
-                }
-                placeholder="Enter store name"
-                disabled={isRegisteringSeller}
-                maxLength={100}
-                className="w-full rounded-xl border border-button/70 bg-background px-4 py-3 text-sm text-primary-text outline-none transition-colors focus:border-primary-text disabled:opacity-60"
-              />
-            </div>
-
-            <div className="mt-4">
-              <label className="mb-2 block text-sm font-medium text-primary-text">
-                Description
-              </label>
-              <textarea
-                value={sellerForm.description}
-                onChange={(event) =>
-                  handleChangeSellerForm("description", event.target.value)
-                }
-                placeholder="Describe your store"
-                disabled={isRegisteringSeller}
-                rows={4}
-                maxLength={500}
-                className="w-full resize-none rounded-xl border border-button/70 bg-background px-4 py-3 text-sm text-primary-text outline-none transition-colors focus:border-primary-text disabled:opacity-60"
-              />
-            </div>
-
-            {sellerFormError && (
-              <p className="mt-3 text-sm text-red-500">{sellerFormError}</p>
-            )}
-
-            <div className="mt-6 flex justify-end gap-3">
-              <button
-                type="button"
-                onClick={handleCloseSellerModal}
-                disabled={isRegisteringSeller}
-                className="rounded-xl border border-button/70 px-4 py-2.5 text-sm font-medium text-primary-text transition-colors hover:bg-button-hover disabled:opacity-50"
-              >
-                No
-              </button>
-
-              <button
-                type="button"
-                onClick={handleRegisterSeller}
-                disabled={isRegisteringSeller}
-                className="flex items-center justify-center gap-2 rounded-xl bg-primary-text px-5 py-2.5 text-sm font-semibold text-background transition-colors hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
-              >
-                {isRegisteringSeller && (
-                  <LoaderCircle className="h-4 w-4 animate-spin" />
-                )}
-
-                {isRegisteringSeller ? "Processing..." : "Yes"}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      <SellerRegisterModal
+        open={isSellerModalOpen}
+        onClose={() => setIsSellerModalOpen(false)}
+      />
     </div>
   );
 }

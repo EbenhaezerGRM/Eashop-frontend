@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useRef, useState } from "react";
-import { Link } from "react-router";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Link, useLocation, useNavigate } from "react-router";
 import {
   ArrowRight,
+  PackageOpen,
   RotateCcw,
   ShieldCheck,
   Sparkles,
@@ -13,6 +14,7 @@ import {
   PAGE_ROUTE_PATH,
   MESSAGE,
   MODAL_TITLE,
+  DEFAULT_VALUE,
 } from "../../../config";
 import { useApi } from "../../api/useApi";
 import {
@@ -21,7 +23,6 @@ import {
   type Product,
 } from "../../components/custom";
 import { promoImage, heroImage } from "../../assets";
-import { useLocation, useNavigate } from "react-router";
 import { useAuth } from "../../contexts/AuthContext";
 import { useModal } from "../../hooks/useModal";
 
@@ -88,17 +89,20 @@ function SectionHeader({
   );
 }
 
-function Home() {
-  const heroRef = useRef<HTMLDivElement>(null);
-  const [showQuickFilter, setShowQuickFilter] = useState(false);
-  const [products, setProducts] = useState<Product[]>([]);
+const getCategorySectionId = (category: string) =>
+  `category-section-${category.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
 
+function Home() {
+  const { isAuthenticated } = useAuth();
+  const { request } = useApi();
   const navigate = useNavigate();
   const location = useLocation();
-
-  const { request } = useApi();
   const { handleOpenModalAlert } = useModal();
-  const { isAuthenticated } = useAuth();
+
+  const heroRef = useRef<HTMLDivElement>(null);
+  const [showQuickFilter, setShowQuickFilter] = useState(false);
+  const [activeCategory, setActiveCategory] = useState<string>("");
+  const [products, setProducts] = useState<Product[]>([]);
 
   const retrieveProductList = useCallback(async () => {
     const response = await request({
@@ -116,7 +120,7 @@ function Home() {
         message: MESSAGE.RETREVE_DATA_FAILED,
       });
     }
-  }, [request]);
+  }, [request, handleOpenModalAlert]);
 
   useEffect(() => {
     retrieveProductList();
@@ -140,6 +144,46 @@ function Home() {
     return () => observer.disconnect();
   }, []);
 
+  const groupedProducts = useMemo(() => {
+    return CATEGORY.map((category) => {
+      const items = products
+        .filter(
+          (product) =>
+            product.category?.trim().toLowerCase() ===
+            category.trim().toLowerCase(),
+        )
+        .slice(0, DEFAULT_VALUE.HOME.MAX_ITEMS_PER_CATEGORY);
+
+      return {
+        category,
+        items,
+      };
+    });
+  }, [products]);
+
+  const handleSelectCategory = (category: string) => {
+    const matchedCategory = CATEGORY.find(
+      (item) => item.toLowerCase() === category.trim().toLowerCase(),
+    );
+    if (!matchedCategory) return;
+
+    setActiveCategory(matchedCategory);
+
+    const sectionEl = document.getElementById(
+      getCategorySectionId(matchedCategory),
+    );
+    if (!sectionEl) return;
+
+    const headerOffset = 140;
+    const elementPosition = sectionEl.getBoundingClientRect().top;
+    const offsetPosition = elementPosition + window.scrollY - headerOffset;
+
+    window.scrollTo({
+      top: offsetPosition,
+      behavior: "smooth",
+    });
+  };
+
   const handleAddToCart = async (product: Product) => {
     if (!isAuthenticated) {
       navigate(PAGE_ROUTE_PATH.AUTHENTICATION.LOGIN, {
@@ -158,10 +202,10 @@ function Home() {
         productId: product.id,
         quantity: 1,
       },
-      // showModal: false,
+      showModal: false,
     });
 
-    if (response.success) {
+    if (response?.success) {
       handleOpenModalAlert({
         title: MODAL_TITLE.SUCCESS,
         message: response.message,
@@ -169,7 +213,7 @@ function Home() {
     } else {
       handleOpenModalAlert({
         title: MODAL_TITLE.FAILED,
-        message: response.message,
+        message: response?.message || MESSAGE.DEFAULT_ERROR,
       });
     }
   };
@@ -182,7 +226,11 @@ function Home() {
         }`}
       >
         <div className="mx-auto w-[calc(100%-32px)] max-w-7xl py-3">
-          <CategoryPills items={CATEGORY} />
+          <CategoryPills
+            items={CATEGORY}
+            activeItem={activeCategory}
+            onSelect={handleSelectCategory}
+          />
         </div>
       </div>
 
@@ -196,7 +244,11 @@ function Home() {
           />
           <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-background to-transparent" />
           <div className="relative z-10 mx-auto -mt-8 w-[calc(100%-32px)] max-w-7xl">
-            <CategoryPills items={CATEGORY} />
+            <CategoryPills
+              items={CATEGORY}
+              activeItem={activeCategory}
+              onSelect={handleSelectCategory}
+            />
           </div>
         </section>
 
@@ -237,7 +289,7 @@ function Home() {
           </div>
         </section>
 
-        <section className="mx-auto mt-14 w-[calc(100%-32px)] max-w-7xl pb-16">
+        <section className="mx-auto mt-14 w-[calc(100%-32px)] max-w-7xl pb-20">
           <SectionHeader
             eyebrow="Featured"
             title="We have everything you need..."
@@ -245,24 +297,59 @@ function Home() {
             actionLabel="View all"
             actionTo="/product"
           />
-          {products.length > 0 ? (
-            <div className="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {products.map((product) => (
-                <ProductCard
-                  key={product.id}
-                  product={product}
-                  showAddToCart
-                  onAddToCart={handleAddToCart}
-                />
-              ))}
-            </div>
-          ) : (
-            <div className="mt-6 rounded-2xl border border-button/60 bg-background px-4 py-10 text-center">
-              <p className="text-sm text-primary-text/60">
-                No products available at the moment.
-              </p>
-            </div>
-          )}
+
+          <div className="mt-8">
+            {groupedProducts.map(({ category, items }, index) => {
+              const isHighlighted = activeCategory === category;
+
+              return (
+                <div key={category}>
+                  {index > 0 && (
+                    <div className="my-12 flex items-center gap-4">
+                      <div className="h-px flex-1 bg-gradient-to-r from-transparent via-button to-button/60" />
+                      <span className="rounded-full border border-button/70 bg-accent/60 px-3.5 py-1 text-[11px] font-semibold uppercase tracking-widest text-primary-text/60">
+                        {category}
+                      </span>
+                      <div className="h-px flex-1 bg-gradient-to-l from-transparent via-button to-button/60" />
+                    </div>
+                  )}
+
+                  <div
+                    id={getCategorySectionId(category)}
+                    className={`scroll-mt-36 rounded-2xl transition-all duration-300 ${
+                      isHighlighted
+                        ? "bg-accent/30 p-5 ring-1 ring-button/80 sm:p-6"
+                        : ""
+                    }`}
+                  >
+                    <h3 className="text-lg font-bold text-primary-text">
+                      {category}
+                    </h3>
+
+                    {items.length > 0 ? (
+                      <div className="mt-4 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                        {items.map((product) => (
+                          <ProductCard
+                            key={product.id}
+                            product={product}
+                            showAddToCart
+                            onAddToCart={handleAddToCart}
+                          />
+                        ))}
+                      </div>
+                    ) : (
+                      <div className="mt-4 flex flex-col items-center justify-center rounded-2xl border border-dashed border-button/80 bg-accent/20 px-4 py-10 text-center">
+                        <PackageOpen className="h-8 w-8 text-primary-text/30" />
+                        <p className="mt-2 text-sm text-primary-text/60">
+                          No products available in {category} yet.
+                        </p>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
         </section>
       </main>
     </div>

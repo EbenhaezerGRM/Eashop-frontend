@@ -1,14 +1,18 @@
 import { useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router";
-import { ArrowLeft, Ticket, Trash2, RefreshCw } from "lucide-react";
-import { Button, ConfirmationModal } from "../../../../components/custom";
+import { useNavigate } from "react-router";
+import { Ticket, Trash2, RefreshCw } from "lucide-react";
+import {
+  BackLink,
+  Button,
+  ConfirmationModal,
+} from "../../../../components/custom";
 import {
   API_ACTION,
   MESSAGE,
   MODAL_TITLE,
   PAGE_ROUTE_PATH,
 } from "../../../../../config";
-import { formatPrice } from "../../../../utils/formatPrice";
+import { formatDate, formatPrice } from "../../../../utils/helper";
 import { useApi } from "../../../../api/useApi";
 import { useModal } from "../../../../contexts/ModalContext";
 
@@ -47,14 +51,6 @@ interface SellerPromoResponse {
   config: SellerPromoConfig;
 }
 
-function formatDate(value: string) {
-  return new Date(value).toLocaleDateString("id-ID", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  });
-}
-
 function getDiscountLabel(voucher: ShopVoucher) {
   if (voucher.discountType === "PERCENTAGE") {
     return `${voucher.discountValue}% OFF`;
@@ -83,7 +79,7 @@ function ManageVoucher() {
     try {
       const response = await request({
         method: "GET",
-        endpoint: API_ACTION.SELLER.GET_SELLER_VOCUHER,
+        endpoint: API_ACTION.SELLER.GET_SELLER_VOUCHER,
         showModal: false,
       });
 
@@ -127,7 +123,7 @@ function ManageVoucher() {
     try {
       const response = await request({
         method: "DELETE",
-        endpoint: "/sellers/me/promos",
+        endpoint: API_ACTION.SELLER.DELETE_SELLER_VOUCHER,
         payload: {
           promoId: deleteTarget.id,
         },
@@ -137,8 +133,12 @@ function ManageVoucher() {
         setVouchers((prev) =>
           prev.filter((item) => item.id !== deleteTarget.id),
         );
-
         setDeleteTarget(null);
+
+        handleOpenModalAlert({
+          title: MODAL_TITLE.SUCCESS,
+          message: MESSAGE.DELETE_VOUCHER_SUCCESS,
+        });
       } else {
         handleOpenModalAlert({
           title: MODAL_TITLE.FAILED,
@@ -155,7 +155,6 @@ function ManageVoucher() {
       return (
         <div className="flex flex-col items-center justify-center py-12">
           <RefreshCw className="h-6 w-6 animate-spin text-primary-text/50" />
-
           <p className="mt-3 text-sm text-primary-text/60">
             Loading vouchers...
           </p>
@@ -240,13 +239,10 @@ function ManageVoucher() {
 
   return (
     <div className="mx-auto w-[calc(100%-32px)] max-w-4xl py-10">
-      <Link
+      <BackLink
         to={PAGE_ROUTE_PATH.SELLER.SELLER_DASHBOARD}
-        className="inline-flex items-center gap-1.5 text-sm text-primary-text/70 transition-colors hover:text-primary-text"
-      >
-        <ArrowLeft className="h-4 w-4" />
-        Back to Seller Dashboard
-      </Link>
+        label="Back to Seller Dashboard"
+      />
 
       <div className="mt-4 flex items-center justify-between gap-4">
         <div>

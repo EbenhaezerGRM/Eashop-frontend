@@ -7,7 +7,7 @@ import {
   MODAL_TITLE,
   PAGE_ROUTE_PATH,
 } from "../../../config";
-import { formatPrice } from "../../utils/formatPrice";
+import { formatPrice } from "../../utils/helper";
 import { Button, StepperButton } from "../../components/custom";
 import { shopBag } from "../../assets";
 import { useAuth } from "../../contexts/AuthContext";
@@ -69,9 +69,9 @@ function groupItemsByStore(items: CartItem[]): StoreGroup[] {
 }
 
 function Cart() {
-  const navigate = useNavigate();
-  const { request } = useApi();
   const { isAuthenticated } = useAuth();
+  const { request } = useApi();
+  const navigate = useNavigate();
   const { handleOpenModalAlert } = useModal();
 
   const [cartId, setCartId] = useState<number | null>(null);
@@ -86,12 +86,10 @@ function Cart() {
       showModal: false,
     });
 
-    if (!response) return;
-
-    if (response.success === false) {
+    if (!response?.success) {
       handleOpenModalAlert({
         title: MODAL_TITLE.FAILED,
-        message: response.message || MESSAGE.REGISTER_FAILED,
+        message: MESSAGE.RETREVE_DATA_FAILED,
       });
 
       return;
@@ -184,7 +182,7 @@ function Cart() {
       showModal: false,
     });
 
-    if (!response || response.success === false) {
+    if (!response?.success) {
       setItems(previousItems);
 
       handleOpenModalAlert({
@@ -226,7 +224,7 @@ function Cart() {
       showModal: false,
     });
 
-    if (!response || response.success === false) {
+    if (!response?.success) {
       handleOpenModalAlert({
         title: MODAL_TITLE.FAILED,
         message: response.message || MESSAGE.DELETE_PRODUCT_FAILED,

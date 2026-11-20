@@ -52,7 +52,7 @@ export function useApi() {
         const statusCode = error?.response?.status;
         const responseMessage = error?.response?.data?.message;
 
-        let title = MODAL_TITLE.DEFAULT_ERROR;
+        let title = MODAL_TITLE.FAILED;
         let message = responseMessage || MESSAGE.DEFAULT_ERROR;
 
         if (statusCode === RESULT_STATUS.UNAUTHORIZED) {
@@ -67,9 +67,6 @@ export function useApi() {
         } else if (statusCode >= RESULT_STATUS.SERVER_ERROR) {
           title = MODAL_TITLE.SERVER_ERROR;
           message = responseMessage || MESSAGE.SERVER_ERROR;
-        } else if (!error?.response) {
-          title = MODAL_TITLE.DEFAULT_ERROR;
-          message = MESSAGE.DEFAULT_ERROR;
         }
 
         if (showModal) {
@@ -79,7 +76,7 @@ export function useApi() {
           });
         }
 
-        return null;
+        return error?.response?.data ?? null;
       } finally {
         if (onLoading) {
           handleStopLoading();

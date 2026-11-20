@@ -1,20 +1,18 @@
 import { useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router";
+import { useNavigate } from "react-router";
+import { PackageOpen, Trash2, Package, RefreshCw } from "lucide-react";
 import {
-  ArrowLeft,
-  PackageOpen,
-  Trash2,
-  Package,
-  RefreshCw,
-} from "lucide-react";
-import { Button, ConfirmationModal } from "../../../../components/custom";
+  BackLink,
+  Button,
+  ConfirmationModal,
+} from "../../../../components/custom";
 import {
   API_ACTION,
   MESSAGE,
   MODAL_TITLE,
   PAGE_ROUTE_PATH,
 } from "../../../../../config";
-import { formatPrice } from "../../../../utils/formatPrice";
+import { formatPrice } from "../../../../utils/helper";
 import { useApi } from "../../../../api/useApi";
 import { useModal } from "../../../../hooks/useModal";
 
@@ -38,6 +36,7 @@ function ManageProduct() {
   const [isDeleting, setIsDeleting] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<ShopProduct | null>(null);
 
+  //Get product
   const retrieveProducts = async () => {
     setIsLoading(true);
 
@@ -70,28 +69,34 @@ function ManageProduct() {
 
     setIsDeleting(true);
 
-    const response = await request({
-      method: "DELETE",
-      endpoint: API_ACTION.SELLER.DELETE_SELLER_PRODUCT,
-      payload: {
-        productId: deleteTarget.id,
-      },
-      showModal: false,
-    });
-
-    if (response?.success) {
-      setProducts((prev) => prev.filter((item) => item.id !== deleteTarget.id));
-      setDeleteTarget(null);
-
-      handleOpenModalAlert({
-        title: MODAL_TITLE.SUCCESS,
-        message: MESSAGE.DELETE_PRODUCT_SUCCESS,
+    try {
+      const response = await request({
+        method: "DELETE",
+        endpoint: API_ACTION.SELLER.DELETE_SELLER_PRODUCT,
+        payload: {
+          productId: deleteTarget.id,
+        },
+        showModal: false,
       });
-    } else {
-      handleOpenModalAlert({
-        title: MODAL_TITLE.FAILED,
-        message: MESSAGE.DELETE_PRODUCT_FAILED,
-      });
+
+      if (response?.success) {
+        setProducts((prev) =>
+          prev.filter((item) => item.id !== deleteTarget.id),
+        );
+        setDeleteTarget(null);
+
+        handleOpenModalAlert({
+          title: MODAL_TITLE.SUCCESS,
+          message: MESSAGE.DELETE_PRODUCT_SUCCESS,
+        });
+      } else {
+        handleOpenModalAlert({
+          title: MODAL_TITLE.FAILED,
+          message: MESSAGE.DELETE_PRODUCT_FAILED,
+        });
+      }
+    } finally {
+      setIsDeleting(false);
     }
   };
 
@@ -164,13 +169,10 @@ function ManageProduct() {
 
   return (
     <div className="mx-auto w-[calc(100%-32px)] max-w-4xl py-10">
-      <Link
+      <BackLink
         to={PAGE_ROUTE_PATH.SELLER.SELLER_DASHBOARD}
-        className="inline-flex items-center gap-1.5 text-sm text-primary-text/70 transition-colors hover:text-primary-text"
-      >
-        <ArrowLeft className="h-4 w-4" />
-        Back to Seller Dashboard
-      </Link>
+        label="Back to Seller Dashboard"
+      />
 
       <div className="mt-4 flex items-center justify-between gap-4">
         <div>

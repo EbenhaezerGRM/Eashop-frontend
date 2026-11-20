@@ -27,6 +27,9 @@ import InputCurrency from "../custom/Input/InputCurrency";
 //Card
 import ProductCard, { type Product } from "./Card/ProductCard";
 
+//Navigation
+import { BackLink } from "./Navigation/BackLink";
+
 export {
   Accordion,
   CategoryPills,
@@ -44,4 +47,5 @@ export {
   InputCurrency,
   ProductCard,
   type Product,
+  BackLink,
 };

@@ -1,4 +1,4 @@
-import { formatPrice } from "./src/utils/formatPrice";
+import { formatPrice } from "./src/utils/helper";
 
 export const APP_VERSION = 1;
 export const APP_VERSION_NAME = import.meta.env.VITE_APP_VERSION || "1.0.0";
@@ -30,6 +30,10 @@ export const API_ACTION = {
 
   CHECKOUT: {
     GET_CHECKOUT_PREVIEW: "checkout/preview",
+
+    GET_SELLER_VOUCHER: "/promos/seller",
+    GET_PLATFORM_VOUCHER: "/promos/platform",
+    VALIDATE_VOUCHER: "/checkout/validate-promos",
   },
 
   ORDERS: {
@@ -38,12 +42,13 @@ export const API_ACTION = {
 
   SELLER: {
     REGISTER: "sellers/register",
+    PROFILE_ME: "/sellers/me/profile",
 
     GET_SELLER_PRODUCT: "/sellers/me/products",
     ADD_SELLER_PRODUCT: "/products/create",
     DELETE_SELLER_PRODUCT: "/sellers/me/products",
 
-    GET_SELLER_VOCUHER: "/sellers/me/promos",
+    GET_SELLER_VOUCHER: "/sellers/me/promos",
     ADD_SELLER_VOUCHER: "/promos/create",
     DELETE_SELLER_VOUCHER: "/sellers/me/promos",
   },
@@ -89,14 +94,17 @@ export const MESSAGE = {
   NOT_FOUND: "The requested resource was not found.",
   FORBIDDEN: "You do not have permission to access this resource.",
   SERVER_ERROR: "An unexpected error occurred on the server.",
-  DEFAULT_ERROR: "Something went wrong. Please try again later.",
 
   //Authentication
   REGISTER_SUCCESS: "Your account has been successfully created. Please login.",
-  REGISTER_FAILED: "Email registration failed.",
+  REGISTER_FAILED: "Account registration failed.",
   LOGIN_SUCCESS: "You have successfully logged in.",
   LOGIN_FAILED: "Invalid email or password. Please try again",
   TOKEN_NOT_FOUND: "Access token was not found.",
+
+  //Default
+  DEFAULT_SUCCESS: "Operation completed successfully.",
+  DEFAULT_ERROR: "Something went wrong. Please try again later.",
 
   //Required field validation
   REQUIRED: "This field is required",
@@ -117,6 +125,10 @@ export const MESSAGE = {
   //Price validation (Rupiah)
   MIN_PRICE: (min: number) => `Minimum price is ${formatPrice(min)}`,
   MAX_PRICE: (max: number) => `Maximum price is ${formatPrice(max)}`,
+
+  //Date validation
+  END_DATE_BEFORE_START_DATE: "End date can't be before the start date",
+  START_DATE_IN_THE_PAST: "Start date can't be in the past",
 
   //Email validation
   INVALID_EMAIL: "Please enter a valid email address",
@@ -148,6 +160,9 @@ export const MESSAGE = {
   DELETE_VOUCHER_CONFIRMATION: "Are you sure you want to delete this voucher?",
   DELETE_VOUCHER_SUCCESS: "Voucher deleted successfully.",
   DELETE_VOUCHER_FAILED: "Failed to delete voucher.",
+
+  VOUCHER_STACKABLE: "Can be combined with other vouchers",
+  VOUCHER_UNSTACKABLE: "Cannot be combined with other vouchers",
 };
 
 export const MODAL_TITLE = {
@@ -191,6 +206,34 @@ export const INIT_FIELD = {
     value: "",
     statusErr: false,
     message: "",
+  },
+};
+
+export const DEFAULT_VALUE = {
+  HOME: {
+    MAX_ITEMS_PER_CATEGORY: 25,
+  },
+
+  AUTHENTICATION: {
+    NAME_MAX_LENGTH: 30,
+    EMAIL_MAX_LENGTH: 50,
+    PHONE_NUMBER_MIN_LENGTH: 10,
+    PHONE_NUMBER_MAX_LENGTH: 14,
+    PASSWORD_MIN_LENGTH: 8,
+    PASSWORD_MAX_LENGTH: 50,
+  },
+
+  ADD_VOUCHER: {
+    MIN_AMOUNT: 1,
+    MAX_AMOUNT: 100_000_000,
+    MAX_VOUCHER_AMOUNT: 1_000,
+  },
+
+  ADD_PRODUCT: {
+    MIN_PRICE: 1,
+    MAX_PRICE: 100_000_000,
+    MIN_PRODUCT_AMOUNT: 1,
+    MAX_PRODUCT_AMOUNT: 1_000,
   },
 };
 
