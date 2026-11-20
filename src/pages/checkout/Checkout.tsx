@@ -8,17 +8,12 @@ import {
   TicketPercent,
 } from "lucide-react";
 import { API_ACTION, PAGE_ROUTE_PATH } from "../../../config";
-import {
-  Accordion,
-  Button,
-  CheckButton,
-  Modal,
-  RadioButton,
-} from "../../components/custom";
+import { Accordion, Button, RadioButton } from "../../components/custom";
 import { shopBag } from "../../assets";
 import { useApi } from "../../api/useApi";
 import { useAuth } from "../../contexts/AuthContext";
 import { formatPrice } from "../../utils/formatPrice";
+import VoucherModal, { type Voucher } from "./VoucherModal";
 
 interface CartItem {
   sellerId: number;
@@ -32,17 +27,6 @@ interface CartItem {
   remainingStock: number;
   subtotal: number;
   image: string;
-}
-
-interface Voucher {
-  id: number;
-  storeId?: number;
-  title: string;
-  description: string;
-  type: "percent" | "fixed";
-  value: number;
-  maxDiscount?: number;
-  minSpend: number;
 }
 
 interface DeliveryOption {
@@ -81,71 +65,6 @@ interface CartResponse {
   items: CartItem[];
   total: number;
 }
-
-// =====================================================
-// DUMMY VOUCHERS
-// ID voucher ini sementara.
-// Nantinya diganti dengan ID promo dari API backend.
-// =====================================================
-
-const storeVouchers: Voucher[] = [
-  {
-    id: 1,
-    storeId: 0,
-    title: "Voucher Seller #0",
-    description: "Voucher untuk produk Seller #0",
-    type: "fixed",
-    value: 25000,
-    minSpend: 0,
-  },
-  {
-    id: 2,
-    storeId: 1,
-    title: "10% Discount Seller #1",
-    description: "Maks. potongan Rp50.000",
-    type: "percent",
-    value: 10,
-    maxDiscount: 50000,
-    minSpend: 0,
-  },
-  {
-    id: 3,
-    storeId: 1,
-    title: "Rp25.000 Discount Seller #1",
-    description: "Voucher Seller #1",
-    type: "fixed",
-    value: 25000,
-    minSpend: 0,
-  },
-];
-
-const platformVouchers: Voucher[] = [
-  {
-    id: 4,
-    title: "10% Discount Platform",
-    description: "Maks. discount Rp50.000",
-    type: "percent",
-    value: 10,
-    maxDiscount: 50000,
-    minSpend: 0,
-  },
-  {
-    id: 5,
-    title: "Rp30.000 Discount Platform",
-    description: "Voucher dari Eashop",
-    type: "fixed",
-    value: 30000,
-    minSpend: 0,
-  },
-  {
-    id: 6,
-    title: "Rp75.000 Discount Platform",
-    description: "Voucher dari Eashop",
-    type: "fixed",
-    value: 75000,
-    minSpend: 0,
-  },
-];
 
 const deliveryOptions: DeliveryOption[] = [
   {
@@ -250,6 +169,12 @@ function Checkout() {
   const [cartLoading, setCartLoading] = useState(true);
 
   //Voucher State
+  const [sellerVouchers, setSellerVouchers] = useState<Voucher[]>([]);
+  const [platformVouchers, setPlatformVouchers] = useState<Voucher[]>([]);
+
+  const [voucherLoading, setVoucherLoading] = useState(false);
+  const [voucherError, setVoucherError] = useState("");
+
   const [appliedStoreVoucherIds, setAppliedStoreVoucherIds] = useState<
     Record<number, number[]>
   >({});
@@ -326,6 +251,61 @@ function Checkout() {
       setCartLoading(false);
     }
   }, [request]);
+
+  const retrieveSellerVouchers = async (sellerId: number) => {
+    setVoucherLoading(true);
+    setVoucherError("");
+    setSellerVouchers([]);
+
+    try {
+      const response = await request({
+        method: "POST",
+        endpoint: "/promos/seller",
+        payload: {
+          sellerId,
+        },
+        showModal: false,
+      });
+
+      if (!response?.success) {
+        setVoucherError("Gagal mengambil voucher toko.");
+        return;
+      }
+
+      setSellerVouchers(response.data ?? []);
+    } catch (error) {
+      console.error("Failed to retrieve seller vouchers:", error);
+      setVoucherError("Gagal mengambil voucher toko.");
+    } finally {
+      setVoucherLoading(false);
+    }
+  };
+
+  const retrievePlatformVouchers = async () => {
+    setVoucherLoading(true);
+    setVoucherError("");
+    setPlatformVouchers([]);
+
+    try {
+      const response = await request({
+        method: "GET",
+        endpoint: "/promos/platform",
+        showModal: false,
+      });
+
+      if (!response?.success) {
+        setVoucherError("Gagal mengambil voucher platform.");
+        return;
+      }
+
+      setPlatformVouchers(response.data ?? []);
+    } catch (error) {
+      console.error("Failed to retrieve platform vouchers:", error);
+      setVoucherError("Gagal mengambil voucher platform.");
+    } finally {
+      setVoucherLoading(false);
+    }
+  };
 
   //Initialize checkout
   useEffect(() => {
@@ -429,7 +409,10 @@ function Checkout() {
     });
 
     setDraftStoreVoucherIds(appliedStoreVoucherIds[storeId] ?? []);
+
     setVoucherModalOpen(true);
+
+    retrieveSellerVouchers(storeId);
   };
 
   // Open platform voucher modal
@@ -439,7 +422,10 @@ function Checkout() {
     });
 
     setDraftPlatformVoucherIds(appliedPlatformVoucherIds);
+
     setVoucherModalOpen(true);
+
+    retrievePlatformVouchers();
   };
 
   //Toggle voucher
@@ -492,11 +478,7 @@ function Checkout() {
 
   // Voucher modal data
   const currentVouchers =
-    voucherTarget.type === "store"
-      ? storeVouchers.filter(
-          (voucher) => voucher.storeId === voucherTarget.storeId,
-        )
-      : platformVouchers;
+    voucherTarget.type === "store" ? sellerVouchers : platformVouchers;
 
   const currentDraftVoucherIds =
     voucherTarget.type === "store"
@@ -917,78 +899,25 @@ function Checkout() {
       </div>
 
       {/* Modal Voucher */}
-      <Modal
+      <VoucherModal
         open={voucherModalOpen}
         title={
           voucherTarget.type === "store" ? "Voucher Toko" : "Voucher Platform"
         }
+        storeName={
+          voucherTarget.type === "store"
+            ? currentStore?.storeName
+            : "Voucher dari Eashop"
+        }
+        subtotal={currentVoucherSubtotal}
+        vouchers={currentVouchers}
+        selectedVoucherIds={currentDraftVoucherIds}
+        loading={voucherLoading}
+        error={voucherError}
         onClose={() => setVoucherModalOpen(false)}
-      >
-        <div className="max-h-[60vh] overflow-y-auto pr-1">
-          <div className="mb-4 rounded-xl bg-accent/50 p-3">
-            <p className="text-sm font-medium text-primary-text">
-              {voucherTarget.type === "store"
-                ? currentStore?.storeName
-                : "Voucher dari Eashop"}
-            </p>
-
-            <p className="mt-1 text-xs text-primary-text/60">
-              Subtotal: {formatPrice(currentVoucherSubtotal)}
-            </p>
-          </div>
-
-          {currentVouchers.length > 0 ? (
-            <ul className="flex flex-col gap-3">
-              {currentVouchers.map((voucher) => (
-                <li
-                  key={voucher.id}
-                  className="rounded-xl border border-button/60 px-4 py-3"
-                >
-                  <CheckButton
-                    id={`voucher-${voucher.id}`}
-                    label={voucher.title}
-                    checked={currentDraftVoucherIds.includes(voucher.id)}
-                    onChange={() => toggleVoucher(voucher.id)}
-                  />
-
-                  <p className="mt-1 pl-8 text-xs text-primary-text/60">
-                    {voucher.description}
-                  </p>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <div className="rounded-xl border border-dashed border-button p-6 text-center">
-              <TicketPercent
-                size={28}
-                className="mx-auto text-primary-text/30"
-              />
-
-              <p className="mt-2 text-sm font-medium text-primary-text">
-                Belum ada voucher
-              </p>
-
-              <p className="mt-1 text-xs text-primary-text/50">
-                Tidak ada voucher yang tersedia untuk pesanan ini.
-              </p>
-            </div>
-          )}
-        </div>
-
-        <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row">
-          <Button
-            variant="outline"
-            fullWidth
-            onClick={() => setVoucherModalOpen(false)}
-          >
-            Cancel
-          </Button>
-
-          <Button variant="bold" fullWidth onClick={applyVouchers}>
-            Apply voucher
-          </Button>
-        </div>
-      </Modal>
+        onToggle={toggleVoucher}
+        onApply={applyVouchers}
+      />
     </div>
   );
 }
