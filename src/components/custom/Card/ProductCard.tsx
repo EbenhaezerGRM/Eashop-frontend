@@ -1,5 +1,5 @@
-import { Link } from "react-router";
-import { ShoppingCart } from "lucide-react";
+import { Link, useNavigate } from "react-router";
+import { Info, ShoppingCart } from "lucide-react";
 import { Button } from "../index";
 import { formatPrice } from "../../../utils/helper";
 import { PAGE_ROUTE_PATH } from "../../../../config";
@@ -19,6 +19,7 @@ interface ProductCardProps {
   to?: string;
   showAddToCart?: boolean;
   onAddToCart?: (product: Product) => void;
+  isOwnProduct?: boolean;
 }
 
 function ProductCard({
@@ -29,7 +30,19 @@ function ProductCard({
   ),
   showAddToCart = false,
   onAddToCart,
+  isOwnProduct = false,
 }: ProductCardProps) {
+  const navigate = useNavigate();
+
+  const handleActionClick = () => {
+    if (isOwnProduct) {
+      navigate(to);
+      return;
+    }
+
+    onAddToCart?.(product);
+  };
+
   return (
     <div className="group flex flex-col overflow-hidden rounded-2xl border border-button/60 bg-background transition-all duration-300 hover:-translate-y-1 hover:shadow-lg">
       <Link to={to} className="relative block overflow-hidden bg-accent">
@@ -44,10 +57,7 @@ function ProductCard({
       </Link>
 
       <div className="flex flex-1 flex-col p-4">
-        <Link
-          to={to}
-          className="text-sm font-medium text-primary-text hover:underline"
-        >
+        <Link to={to} className="text-sm font-medium text-primary-text">
           {product.name}
         </Link>
 
@@ -58,13 +68,22 @@ function ProductCard({
 
           {showAddToCart && (
             <Button
-              variant="bold"
+              variant={isOwnProduct ? "outline" : "bold"}
               fullWidth
               className="mt-3 gap-2"
-              onClick={() => onAddToCart?.(product)}
+              onClick={handleActionClick}
             >
-              <ShoppingCart className="h-4 w-4" />
-              Add to Cart
+              {!isOwnProduct ? (
+                <>
+                  <ShoppingCart className="h-4 w-4" />
+                  <span>Add to cart</span>
+                </>
+              ) : (
+                <>
+                  <Info className="h-4 w-4" />
+                  <span>Product detail</span>
+                </>
+              )}
             </Button>
           )}
         </div>

@@ -148,6 +148,7 @@ export const MESSAGE = {
 
   //App responses - Product
   ADD_PRODUCT_SUCCESS: "Product added successfully.",
+  ADD_OWN_PRODUCT_FAILED: "You can't add your own products to the cart.",
   ADD_PRODUCT_FAILED: "Failed to add product.",
 
   UPDATE_PRODUCT_SUCCESS: "Product updated successfully.",

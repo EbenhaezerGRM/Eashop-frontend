@@ -93,7 +93,7 @@ const getCategorySectionId = (category: string) =>
   `category-section-${category.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
 
 function Home() {
-  const { isAuthenticated } = useAuth();
+  const { user, isAuthenticated } = useAuth();
   const { request } = useApi();
   const navigate = useNavigate();
   const location = useLocation();
@@ -103,6 +103,17 @@ function Home() {
   const [showQuickFilter, setShowQuickFilter] = useState(false);
   const [activeCategory, setActiveCategory] = useState<string>("");
   const [products, setProducts] = useState<Product[]>([]);
+
+  const isOwnProduct = useCallback(
+    (product: Product) =>
+      Boolean(
+        user?.sellerId &&
+        product.sellerId !== null &&
+        product.sellerId !== undefined &&
+        product.sellerId === user.sellerId,
+      ),
+    [user?.sellerId],
+  );
 
   const retrieveProductList = useCallback(async () => {
     const response = await request({
@@ -190,6 +201,15 @@ function Home() {
         state: {
           from: location,
         },
+      });
+
+      return;
+    }
+
+    if (isOwnProduct(product)) {
+      handleOpenModalAlert({
+        title: MODAL_TITLE.FAILED,
+        message: MESSAGE.ADD_OWN_PRODUCT_FAILED,
       });
 
       return;
@@ -330,6 +350,7 @@ function Home() {
                             key={product.id}
                             product={product}
                             showAddToCart
+                            isOwnProduct={isOwnProduct(product)}
                             onAddToCart={handleAddToCart}
                           />
                         ))}

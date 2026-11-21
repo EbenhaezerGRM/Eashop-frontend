@@ -42,7 +42,7 @@ interface CartItem {
 }
 
 function ProductDetail() {
-  const { isAuthenticated, isAuthLoading } = useAuth();
+  const { user, isAuthenticated, isAuthLoading } = useAuth();
   const { request } = useApi();
   const { id } = useParams();
   const navigate = useNavigate();
@@ -60,6 +60,13 @@ function ProductDetail() {
   const descriptionRef = useRef<HTMLParagraphElement>(null);
   const [isExpanded, setIsExpanded] = useState(false);
   const [isClamped, setIsClamped] = useState(false);
+
+  const isOwnProduct = Boolean(
+    product &&
+    user?.sellerId &&
+    product.sellerId !== null &&
+    product.sellerId === user.sellerId,
+  );
 
   useEffect(() => {
     let isActive = true;
@@ -193,6 +200,15 @@ function ProductDetail() {
         state: {
           from: location,
         },
+      });
+
+      return;
+    }
+
+    if (isOwnProduct) {
+      handleOpenModalAlert({
+        title: MODAL_TITLE.FAILED,
+        message: MESSAGE.ADD_OWN_PRODUCT_FAILED,
       });
 
       return;
@@ -427,63 +443,71 @@ function ProductDetail() {
 
             <div className="my-5 border-t border-dashed border-button/60" />
 
-            {isOutOfStock ? (
-              <div className="rounded-xl bg-red-50 p-4">
-                <p className="text-sm font-semibold text-red-600">
-                  Maximum quantity reached
-                </p>
-                <p className="mt-1 text-xs leading-relaxed text-red-500/80">
-                  {cartItem
-                    ? "You have already added all available stock to your cart."
-                    : "This product is currently out of stock."}
-                </p>
-              </div>
-            ) : (
+            {!isOwnProduct && (
               <>
-                <div className="flex items-center justify-between gap-3">
-                  <div>
-                    <p className="text-sm font-semibold text-primary-text">
-                      Quantity
+                <div className="my-5 border-t border-dashed border-button/60" />
+
+                {isOutOfStock ? (
+                  <div className="rounded-xl bg-red-50 p-4">
+                    <p className="text-sm font-semibold text-red-600">
+                      Maximum quantity reached
                     </p>
-                    <p className="mt-1 text-xs text-primary-text/50">
-                      Select your quantity
+                    <p className="mt-1 text-xs leading-relaxed text-red-500/80">
+                      {cartItem
+                        ? "You have already added all available stock to your cart."
+                        : "This product is currently out of stock."}
                     </p>
                   </div>
-                  <StepperButton
-                    value={quantity}
-                    min={1}
-                    max={remainingStock}
-                    onChange={setQuantity}
-                  />
-                </div>
-                <div className="mt-5 flex items-center justify-between border-t border-button/40 pt-4">
-                  <span className="text-sm text-primary-text/60">Subtotal</span>
-                  <span className="text-lg font-bold text-primary-text">
-                    {formatPrice(selectedSubtotal)}
-                  </span>
-                </div>
+                ) : (
+                  <>
+                    <div className="flex items-center justify-between gap-3">
+                      <div>
+                        <p className="text-sm font-semibold text-primary-text">
+                          Quantity
+                        </p>
+                        <p className="mt-1 text-xs text-primary-text/50">
+                          Select your quantity
+                        </p>
+                      </div>
+                      <StepperButton
+                        value={quantity}
+                        min={1}
+                        max={remainingStock}
+                        onChange={setQuantity}
+                      />
+                    </div>
+                    <div className="mt-5 flex items-center justify-between border-t border-button/40 pt-4">
+                      <span className="text-sm text-primary-text/60">
+                        Subtotal
+                      </span>
+                      <span className="text-lg font-bold text-primary-text">
+                        {formatPrice(selectedSubtotal)}
+                      </span>
+                    </div>
+                  </>
+                )}
+                <Button
+                  variant="bold"
+                  fullWidth
+                  className="mt-5 h-12"
+                  disabled={
+                    isOwnProduct ||
+                    isOutOfStock ||
+                    isCartLoading ||
+                    isAddingToCart ||
+                    quantity > remainingStock
+                  }
+                  onClick={handleAddToCart}
+                >
+                  <ShoppingCart className="mr-2 inline h-5 w-5" />
+                  {isAddingToCart
+                    ? "Adding to Cart..."
+                    : isCartLoading
+                      ? "Checking Cart..."
+                      : "Add To Cart"}
+                </Button>
               </>
             )}
-
-            <Button
-              variant="bold"
-              fullWidth
-              className="mt-5 h-12"
-              disabled={
-                isOutOfStock ||
-                isCartLoading ||
-                isAddingToCart ||
-                quantity > remainingStock
-              }
-              onClick={handleAddToCart}
-            >
-              <ShoppingCart className="mr-2 inline h-5 w-5" />
-              {isAddingToCart
-                ? "Adding to Cart..."
-                : isCartLoading
-                  ? "Checking Cart..."
-                  : "Add To Cart"}
-            </Button>
 
             {!isAuthenticated && (
               <p className="mt-3 text-center text-xs text-primary-text/50">
