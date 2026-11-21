@@ -318,7 +318,7 @@ function AddVoucher() {
           error={form.name.statusErr}
           errorMessage={form.name.message}
           onChange={handleChangeForm}
-          maxLength={10}
+          maxLength={30}
           mandatory
         />
         <InputSelect

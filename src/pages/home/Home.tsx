@@ -125,11 +125,6 @@ function Home() {
 
     if (response) {
       setProducts(response.data || []);
-    } else {
-      handleOpenModalAlert({
-        title: MODAL_TITLE.FAILED,
-        message: MESSAGE.RETREVE_DATA_FAILED,
-      });
     }
   }, [request, handleOpenModalAlert]);
 
