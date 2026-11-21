@@ -249,9 +249,14 @@ function Checkout() {
     setVoucherError("");
 
     try {
+      const ownSellerId =
+        user?.sellerId && user.sellerId > 0 ? user.sellerId : null;
+
       const uniqueSellerIds = [
         ...new Set(
-          storeGroups.map((store) => store.sellerId).filter((id) => id > 0),
+          storeGroups
+            .map((store) => store.sellerId)
+            .filter((id) => id > 0 && id !== ownSellerId),
         ),
       ];
 
@@ -275,9 +280,11 @@ function Checkout() {
         ? (platformResponse.data ?? [])
         : [];
 
-      const sellerVouchers: Voucher[] = sellerResponses.flatMap((response) =>
-        response?.success ? (response.data ?? []) : [],
-      );
+      const sellerVouchers: Voucher[] = sellerResponses
+        .flatMap((response) => (response?.success ? (response.data ?? []) : []))
+        .filter((voucher: Voucher) =>
+          ownSellerId ? voucher.sellerId !== ownSellerId : true,
+        );
 
       const combinedVouchers = [...platformVouchers, ...sellerVouchers];
       setAllVouchers(combinedVouchers);
@@ -291,7 +298,7 @@ function Checkout() {
     } finally {
       setVoucherLoading(false);
     }
-  }, [storeGroups, request]);
+  }, [storeGroups, request, user?.sellerId]);
 
   //Validates the currently selected voucher combination (draft) against the rules
   //of the promotion and checks which other vouchers are still eligible for selection.
