@@ -1,5 +1,5 @@
 import { BrowserRouter, Route, Routes } from "react-router";
-import { MainLayout, PrivateRoute, SellerRoute } from "../layouts";
+import { MainLayout, PrivateRoute, SellerRoute, PageTitle } from "../layouts";
 import { PAGE_ROUTE_PATH } from "../../config";
 
 import {
@@ -23,6 +23,7 @@ import {
 function AppRoutes() {
   return (
     <BrowserRouter>
+      <PageTitle />
       <Routes>
         <Route
           path={PAGE_ROUTE_PATH.AUTHENTICATION.REGISTER}

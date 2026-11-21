@@ -278,6 +278,26 @@ function ProductDetail() {
   const isOutOfStock = remainingStock <= 0;
   const selectedSubtotal = product.price * quantity;
 
+  const productSchema = {
+    "@context": "https://schema.org/",
+    "@type": "Product",
+    name: product.name,
+    description:
+      product.description ||
+      `Buy ${product.name} for ${formatPrice(product.price)} only on Eashop.`,
+    sku: String(product.id),
+    category: product.category,
+    offers: {
+      "@type": "Offer",
+      priceCurrency: "IDR",
+      price: product.price,
+      availability:
+        remainingStock > 0
+          ? "https://schema.org/InStock"
+          : "https://schema.org/OutOfStock",
+    },
+  };
+
   return (
     <div className="mx-auto w-[calc(100%-32px)] max-w-6xl py-8 md:py-12">
       <button
@@ -288,7 +308,6 @@ function ProductDetail() {
         <ArrowLeft className="h-4 w-4" />
         Back
       </button>
-
       <div className="grid grid-cols-1 items-start gap-8 md:grid-cols-2 md:gap-12">
         <div className="md:sticky md:top-8">
           <div className="relative overflow-hidden rounded-3xl bg-[#F5F4F1]">
@@ -474,6 +493,22 @@ function ProductDetail() {
           </div>
         </div>
       </div>
+      {product && (
+        <>
+          <title>{`${product.name} | Eashop`}</title>
+          <meta
+            name="description"
+            content={
+              product.description ||
+              `Buy ${product.name} harga ${formatPrice(product.price)} only on Eashop.`
+            }
+          />
+          <script
+            type="application/ld+json"
+            dangerouslySetInnerHTML={{ __html: JSON.stringify(productSchema) }}
+          />
+        </>
+      )}
     </div>
   );
 }

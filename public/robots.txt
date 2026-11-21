@@ -1,0 +1,13 @@
+User-agent: *
+Allow: /
+Allow: /product/
+Allow: /search
+
+Disallow: /cart
+Disallow: /checkout
+Disallow: /profile
+Disallow: /seller
+Disallow: /login
+Disallow: /register
+
+Sitemap: https://domainkamu.com/sitemap.xml
