@@ -859,7 +859,11 @@ function Checkout() {
                 fullWidth
                 className="mt-5"
                 disabled={
-                  !paymentId || !deliveryId || previewLoading || !cartId
+                  !paymentId ||
+                  !deliveryId ||
+                  previewLoading ||
+                  !cartId ||
+                  isCreatingOrder
                 }
                 onClick={handlePayNow}
               >
