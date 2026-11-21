@@ -2,7 +2,7 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://shaggy-edna-ebenhaezergrm-fe9d1286.apps.mistral.run/:path*"
+      "destination": "https://eashop.onrender.com/:path*"
     },
     {
       "source": "/(.*)",
