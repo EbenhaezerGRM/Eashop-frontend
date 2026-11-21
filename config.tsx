@@ -22,22 +22,26 @@ export const API_ACTION = {
   },
 
   CART: {
-    GET_MY_CART: "carts/me",
-    ADD_ITEM: "carts/add-item",
-    UPDATE_ITEM: "carts/update-item",
-    DELETE_ITEM: "carts/delete-item",
+    GET_MY_CART: "/carts/me",
+    ADD_ITEM: "/carts/add-item",
+    UPDATE_ITEM: "/carts/update-item",
+    DELETE_ITEM: "/carts/delete-item",
   },
 
   CHECKOUT: {
-    GET_CHECKOUT_PREVIEW: "checkout/preview",
+    GET_CHECKOUT_PREVIEW: "/checkout/preview",
 
     GET_SELLER_VOUCHER: "/promos/seller",
     GET_PLATFORM_VOUCHER: "/promos/platform",
     VALIDATE_VOUCHER: "/checkout/validate-promos",
+
+    CREATE_CHECKOUT: "/checkout/create",
+    PAYMENT: "/payments/dummy/pay",
   },
 
   ORDERS: {
     GET_MY_ORDERS: "orders/me",
+    CANCEL_ORDER: (orderId: number | string) => `/orders/${orderId}/cancel`,
   },
 
   SELLER: {
@@ -67,11 +71,11 @@ export const PAGE_ROUTE_PATH = {
   SELLER: {
     SELLER_DASHBOARD: "/Profile/SellerDashboard",
 
-    MANAGE_PRODUCT: "/Profile/ManageProduct",
-    ADD_PRODUCT: "/Profile/AddProduct",
+    MANAGE_PRODUCT: "/Profile/SellerDashboard/ManageProduct",
+    ADD_PRODUCT: "/Profile/SellerDashboard/AddProduct",
 
-    MANAGE_VOUCHER: "/Profile/ManageVoucher",
-    ADD_VOUCHER: "/Profile/AddVoucher",
+    MANAGE_VOUCHER: "/Profile/SellerDashboard/ManageVoucher",
+    ADD_VOUCHER: "/Profile/SellerDashboard/AddVoucher",
   },
 
   HOME: "/",
@@ -84,6 +88,11 @@ export const PAGE_ROUTE_PATH = {
   PAYMENT_PROCESS: {
     CART: "/Cart",
     CHECKOUT: "/Checkout",
+
+    PAYMENT: "/checkout/payment/:orderId",
+    GET_PAYMENT_URL: (orderId: number | string) =>
+      `/checkout/payment/${orderId}`,
+
     PAYMENT_SUCCESS: "/PaymentSuccess",
   },
 };
@@ -163,6 +172,19 @@ export const MESSAGE = {
 
   VOUCHER_STACKABLE: "Can be combined with other vouchers",
   VOUCHER_UNSTACKABLE: "Cannot be combined with other vouchers",
+
+  //App responses - Me
+  GET_ADDRESS_FAILED: "Failed to retrieve address.",
+
+  //App responses - Checkout
+  CREATE_CHECKOUT_FAILED:
+    "Order ID was not successfully created, checkout failed.",
+  PAYMENT_FAILED: "Something went wrong, payment failed.",
+
+  CANCEL_ORDER_SUCCESS: "Order has been cancelled successfully.",
+  CANCEL_ORDER_FAILED: "Failed to cancel orders.",
+  CANCEL_ORDER_CONFIRMATION:
+    "Are you sure you want to cancel this order? This action cannot be undone.",
 };
 
 export const MODAL_TITLE = {

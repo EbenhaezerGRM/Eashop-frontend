@@ -6,7 +6,7 @@ import {
   Store,
   ClipboardList,
 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
   API_ACTION,
   MESSAGE,
@@ -69,8 +69,8 @@ function SellerDashboard() {
     null,
   );
 
-  //Get seller profile me
-  const retrieveSellerProfile = async () => {
+  // Get seller profile me
+  const retrieveSellerProfile = useCallback(async () => {
     setIsLoadingProfile(true);
 
     try {
@@ -91,10 +91,10 @@ function SellerDashboard() {
     } finally {
       setIsLoadingProfile(false);
     }
-  };
+  }, [request, handleOpenModalAlert]);
 
   // Order History API Integration
-  const retrieveOrderHistory = async () => {
+  const retrieveOrderHistory = useCallback(async () => {
     setIsLoadingOrders(true);
 
     try {
@@ -103,12 +103,12 @@ function SellerDashboard() {
     } finally {
       setIsLoadingOrders(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
     retrieveSellerProfile();
     retrieveOrderHistory();
-  }, []);
+  }, [retrieveSellerProfile, retrieveOrderHistory]);
 
   // Order Status
   const getOrderStatus = (status: string) => {
@@ -117,20 +117,8 @@ function SellerDashboard() {
         label: "Pending",
         className: "bg-yellow-100 text-yellow-700",
       },
-      PROCESSING: {
-        label: "Processing",
-        className: "bg-blue-100 text-blue-700",
-      },
       PAID: {
         label: "Paid",
-        className: "bg-green-100 text-green-700",
-      },
-      SHIPPED: {
-        label: "Shipped",
-        className: "bg-purple-100 text-purple-700",
-      },
-      COMPLETED: {
-        label: "Completed",
         className: "bg-green-100 text-green-700",
       },
       CANCELLED: {

@@ -253,16 +253,13 @@ function Home() {
         </section>
 
         <section className="mx-auto mt-8 w-[calc(100%-32px)] max-w-7xl">
-          <Link
-            to="/products?promo=zepetto"
-            className="group block overflow-hidden rounded-2xl border border-button/60 shadow-sm transition-shadow duration-300 hover:shadow-lg"
-          >
+          <div className="group block overflow-hidden rounded-2xl border border-button/60 shadow-sm transition-shadow duration-300 hover:shadow-lg">
             <img
               src={heroImage}
               alt="Eashop"
               className="h-48 w-full object-cover transition-transform duration-500 group-hover:scale-[1.02] sm:h-64 md:h-80"
             />
-          </Link>
+          </div>
         </section>
 
         <section className="mx-auto mt-10 w-[calc(100%-32px)] max-w-7xl">

@@ -133,8 +133,8 @@ function ProductDetail() {
 
       if (!isActive) return;
 
-      if (response) {
-        const items: CartItem[] = response.data?.items || [];
+      if (response?.success || response?.statusCode === 404) {
+        const items: CartItem[] = response?.data?.items || [];
 
         const existingItem = items.find(
           (item) => String(item.productId) === String(id),

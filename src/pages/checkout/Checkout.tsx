@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useNavigate } from "react-router";
+import { useNavigate, useLocation } from "react-router";
 import { ChevronRight, MapPin, Store, TicketPercent } from "lucide-react";
 import {
   API_ACTION,
@@ -136,6 +136,10 @@ function Checkout() {
   const { request } = useApi();
   const { handleOpenModalAlert } = useModal();
   const navigate = useNavigate();
+  const location = useLocation();
+
+  //Route guarding
+  const isFromCart = Boolean(location.state?.fromCart);
 
   //Cart State
   const [cartId, setCartId] = useState<number | null>(null);
@@ -168,6 +172,9 @@ function Checkout() {
   const [paymentSummary, setPaymentSummary] = useState<CheckoutPreview>(
     INITIAL_PAYMENT_SUMMARY,
   );
+
+  //Creating order
+  const [isCreatingOrder, setIsCreatingOrder] = useState(false);
 
   const formattedAddress = useMemo(() => {
     const address = user?.addresses?.[0];
@@ -378,15 +385,21 @@ function Checkout() {
     }
   }, [cartId, appliedPromoIds, selectedDelivery, request]);
 
-  //Redirect to login if not authenticated, or retrieve cart data
+  //Redirect to login if not authenticated or not from cart page
   useEffect(() => {
     if (!isAuthenticated) {
-      navigate(PAGE_ROUTE_PATH.AUTHENTICATION.LOGIN);
+      navigate(PAGE_ROUTE_PATH.AUTHENTICATION.LOGIN, { replace: true });
+      return;
+    }
+
+    // Blokir jika user langsung mengetik URL /Checkout tanpa lewat tombol di Cart
+    if (!isFromCart) {
+      navigate(PAGE_ROUTE_PATH.PAYMENT_PROCESS.CART, { replace: true });
       return;
     }
 
     retrieveCart();
-  }, [isAuthenticated, navigate, retrieveCart]);
+  }, [isAuthenticated, isFromCart, navigate, retrieveCart]);
 
   //Update payment summary when cart, courier, or voucher changes
   useEffect(() => {
@@ -430,17 +443,69 @@ function Checkout() {
     setVoucherModalOpen(false);
   };
 
-  // Memproses pembayaran pesanan (saat ini masih simulasi).
-  const handlePayNow = () => {
-    console.log({
-      cartId,
-      promoIds: appliedPromoIds,
-      shippingServiceType: selectedDelivery?.shippingServiceType,
-      paymentId,
-      paymentSummary,
-    });
+  // Payment process
+  const handlePayNow = async () => {
+    const addressId = user?.addresses?.[0]?.id;
 
-    navigate(PAGE_ROUTE_PATH.PAYMENT_PROCESS.PAYMENT_SUCCESS);
+    if (!cartId || !selectedDelivery || !paymentId) {
+      return;
+    }
+
+    if (!addressId) {
+      handleOpenModalAlert({
+        title: MODAL_TITLE.FAILED,
+        message: MESSAGE.GET_ADDRESS_FAILED,
+      });
+      return;
+    }
+
+    setIsCreatingOrder(true);
+
+    try {
+      const response = await request({
+        method: "POST",
+        endpoint: API_ACTION.CHECKOUT.CREATE_CHECKOUT,
+        payload: {
+          cartId,
+          addressId,
+          promoIds: appliedPromoIds,
+          shippingServiceType: selectedDelivery.shippingServiceType,
+        },
+        showModal: false,
+      });
+
+      if (!response?.success) {
+        handleOpenModalAlert({
+          title: MODAL_TITLE.FAILED,
+          message: MESSAGE.CREATE_CHECKOUT_FAILED,
+        });
+        return;
+      }
+
+      const selectedPayment = PAYMENT_OPTIONS.find(
+        (option) => option.id === paymentId,
+      );
+
+      navigate(
+        PAGE_ROUTE_PATH.PAYMENT_PROCESS.GET_PAYMENT_URL(response.data.id),
+        {
+          replace: true,
+          state: {
+            canAccessPayment: true,
+            order: response.data,
+            paymentMethod: selectedPayment,
+          },
+        },
+      );
+    } catch (error) {
+      console.error("Failed to create checkout order:", error);
+      handleOpenModalAlert({
+        title: MODAL_TITLE.FAILED,
+        message: MESSAGE.DEFAULT_ERROR,
+      });
+    } finally {
+      setIsCreatingOrder(false);
+    }
   };
 
   if (cartLoading) {

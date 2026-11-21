@@ -24,6 +24,8 @@ import ProductDetail from "./product/ProductDetail";
 //Payment Process
 import Cart from "./cart/Cart";
 import Checkout from "./checkout/Checkout";
+import Payment from "./checkout/Payment";
+
 import PaymentSuccess from "./checkout/PaymentSuccess";
 
 export {
@@ -40,5 +42,6 @@ export {
   ProductDetail,
   Cart,
   Checkout,
+  Payment,
   PaymentSuccess,
 };

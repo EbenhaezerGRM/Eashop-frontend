@@ -86,12 +86,17 @@ function Cart() {
       showModal: false,
     });
 
-    if (!response?.success) {
+    if (response?.statusCode === 404) {
+      setCartId(null);
+      setItems([]);
+      return;
+    }
+
+    if (!response?.success || !response?.data) {
       handleOpenModalAlert({
         title: MODAL_TITLE.FAILED,
         message: MESSAGE.RETREVE_DATA_FAILED,
       });
-
       return;
     }
 
@@ -243,7 +248,10 @@ function Cart() {
 
   const handleCheckout = () => {
     if (items.length === 0) return;
-    navigate(PAGE_ROUTE_PATH.PAYMENT_PROCESS.CHECKOUT);
+
+    navigate(PAGE_ROUTE_PATH.PAYMENT_PROCESS.CHECKOUT, {
+      state: { fromCart: true },
+    });
   };
 
   if (isLoading) {

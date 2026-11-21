@@ -23,6 +23,13 @@ export function formatDate(value: string) {
   });
 }
 
+export function formatTime(value: string) {
+  return new Date(value).toLocaleString("id-ID", {
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+}
+
 export type ProductSortOption =
   | "price-asc"
   | "price-desc"

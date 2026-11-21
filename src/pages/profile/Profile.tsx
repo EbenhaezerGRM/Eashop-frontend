@@ -24,6 +24,7 @@ import { useAuth } from "../../contexts/AuthContext";
 import { useApi } from "../../api/useApi";
 import SellerRegisterModal from "./SellerRegisterModal";
 import { useModal } from "../../contexts/ModalContext";
+import { ConfirmationModal } from "../../components/custom";
 
 interface OrderItem {
   productName: string;
@@ -54,6 +55,11 @@ function Profile() {
   const [orders, setOrders] = useState<Order[]>([]);
   const [isLoadingOrders, setIsLoadingOrders] = useState(false);
   const [isSellerModalOpen, setIsSellerModalOpen] = useState(false);
+
+  const [orderToCancel, setOrderToCancel] = useState<number | null>(null);
+  const [cancellingOrderId, setCancellingOrderId] = useState<number | null>(
+    null,
+  );
 
   const initial = user?.name?.trim().charAt(0).toUpperCase() || "?";
   const address = user?.addresses?.[0];
@@ -126,21 +132,9 @@ function Profile() {
         label: "Pending",
         className: "bg-yellow-100 text-yellow-700",
       },
-      PROCESSING: {
-        label: "Processing",
-        className: "bg-blue-100 text-blue-700",
-      },
       PAID: {
         label: "Paid",
         className: "bg-green-100 text-green-700",
-      },
-      SHIPPED: {
-        label: "Shipped",
-        className: "bg-purple-100 text-purple-700",
-      },
-      COMPLETED: {
-        label: "Completed",
-        className: "bg-emerald-100 text-emerald-700",
       },
       CANCELLED: {
         label: "Cancelled",
@@ -154,6 +148,51 @@ function Profile() {
         className: "bg-gray-100 text-gray-700",
       }
     );
+  };
+
+  const handleConfirmCancelOrder = async () => {
+    if (!orderToCancel || cancellingOrderId !== null) return;
+
+    const targetId = orderToCancel;
+    setCancellingOrderId(targetId);
+    setOrderToCancel(null);
+
+    try {
+      const response = await request({
+        method: "PATCH",
+        endpoint: API_ACTION.ORDERS.CANCEL_ORDER(targetId),
+        showModal: false,
+      });
+
+      if (!response?.success) {
+        handleOpenModalAlert({
+          title: MODAL_TITLE.FAILED,
+          message: MESSAGE.CANCEL_ORDER_FAILED,
+        });
+        return;
+      }
+
+      setOrders((prevOrders) =>
+        prevOrders.map((order) =>
+          order.id === targetId
+            ? { ...order, status: response.data?.status ?? "CANCELLED" }
+            : order,
+        ),
+      );
+
+      handleOpenModalAlert({
+        title: MODAL_TITLE.SUCCESS,
+        message: MESSAGE.CANCEL_ORDER_SUCCESS,
+      });
+    } catch (error) {
+      console.error("Failed to cancel order:", error);
+      handleOpenModalAlert({
+        title: MODAL_TITLE.FAILED,
+        message: MESSAGE.DEFAULT_ERROR,
+      });
+    } finally {
+      setCancellingOrderId(null);
+    }
   };
 
   return (
@@ -228,35 +267,36 @@ function Profile() {
 
         <div className="mt-4 rounded-2xl border border-button/60 bg-background p-5">
           {user && user.sellerId === 0 ? (
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-              <div>
-                <h3 className="font-semibold text-primary-text">
+            <button
+              type="button"
+              onClick={() => setIsSellerModalOpen(true)}
+              className="group mt-4 flex w-full flex-col gap-4 rounded-2xl border border-button/60 bg-background p-5 text-left transition-colors hover:bg-button-hover/60 sm:flex-row sm:items-center sm:justify-between"
+            >
+              <span>
+                <span className="block font-semibold text-primary-text">
                   Become a Seller
-                </h3>
-                <p className="mt-1 text-sm text-primary-text/60">
+                </span>
+                <span className="mt-1 block text-sm text-primary-text/60">
                   Create your own store and start selling products on Eashop.
-                </p>
-              </div>
+                </span>
+              </span>
 
-              <button
-                type="button"
-                onClick={() => setIsSellerModalOpen(true)}
-                className="flex shrink-0 items-center justify-center gap-2 rounded-xl bg-primary-text px-4 py-3 text-sm font-semibold text-background transition-colors hover:opacity-90"
-              >
+              <span className="flex shrink-0 items-center justify-center gap-2 rounded-xl bg-primary-text px-4 py-3 text-sm font-semibold text-background transition-opacity group-hover:opacity-90">
                 <Plus className="h-4 w-4" />
                 Create Seller Account
-              </button>
-            </div>
+              </span>
+            </button>
           ) : user && user.sellerId !== 0 ? (
             <button
               type="button"
               onClick={handleClickSellerPage}
-              className="group flex w-full items-center gap-4 rounded-xl"
+              className="group mt-4 flex w-full items-center gap-4 rounded-2xl border border-button/60 bg-background p-5 text-left transition-colors hover:bg-button-hover/60"
             >
               <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-accent text-primary-text">
                 <Store className="h-5 w-5" />
               </span>
-              <span className="flex min-w-0 flex-1 flex-col text-left">
+
+              <span className="flex min-w-0 flex-1 flex-col">
                 <span className="text-sm font-semibold text-primary-text">
                   Manage your store
                 </span>
@@ -264,6 +304,7 @@ function Profile() {
                   Order History, Manage Product & Manage Voucher
                 </span>
               </span>
+
               <ChevronRight className="h-4 w-4 shrink-0 text-primary-text/40 transition-transform group-hover:translate-x-0.5" />
             </button>
           ) : null}
@@ -294,6 +335,7 @@ function Profile() {
           <div className="mt-4 flex flex-col gap-4">
             {orders.map((order) => {
               const status = getOrderStatus(order.status);
+              const isCancelling = cancellingOrderId === order.id;
 
               return (
                 <div
@@ -338,13 +380,49 @@ function Profile() {
                     ))}
                   </div>
 
-                  <div className="mt-4 flex items-center justify-between border-t border-button/40 pt-3">
-                    <span className="text-sm text-primary-text/60">
-                      Total Pembayaran
-                    </span>
-                    <span className="text-base font-bold text-primary-text">
-                      {formatPrice(order.totalPayable)}
-                    </span>
+                  <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-button/40 pt-3">
+                    <div>
+                      <span className="block text-xs text-primary-text/60">
+                        Total Pembayaran
+                      </span>
+                      <span className="text-base font-bold text-primary-text">
+                        {formatPrice(order.totalPayable)}
+                      </span>
+                    </div>
+
+                    {order.status === "PENDING" && (
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          disabled={isCancelling}
+                          onClick={() => setOrderToCancel(order.id)}
+                          className="rounded-xl border border-red-500/40 px-4 py-2 text-xs font-semibold text-red-600 transition-colors hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
+                        >
+                          {isCancelling ? "Cancelling..." : "Cancel Order"}
+                        </button>
+
+                        <button
+                          type="button"
+                          disabled={isCancelling}
+                          onClick={() =>
+                            navigate(
+                              PAGE_ROUTE_PATH.PAYMENT_PROCESS.GET_PAYMENT_URL(
+                                order.id,
+                              ),
+                              {
+                                state: {
+                                  canAccessPayment: true,
+                                  order,
+                                },
+                              },
+                            )
+                          }
+                          className="rounded-xl bg-primary-text px-4 py-2 text-xs font-semibold text-background transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+                        >
+                          Pay Now
+                        </button>
+                      </div>
+                    )}
                   </div>
                 </div>
               );
@@ -352,6 +430,16 @@ function Profile() {
           </div>
         )}
       </section>
+
+      {orderToCancel !== null && (
+        <ConfirmationModal
+          open={orderToCancel !== null}
+          title={`Cancel Order #${orderToCancel ?? ""}`}
+          message={MESSAGE.CANCEL_ORDER_CONFIRMATION}
+          onConfirm={handleConfirmCancelOrder}
+          onCancel={() => setOrderToCancel(null)}
+        />
+      )}
 
       <SellerRegisterModal
         open={isSellerModalOpen}
