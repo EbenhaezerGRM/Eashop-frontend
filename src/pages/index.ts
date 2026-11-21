@@ -21,12 +21,13 @@ import Home from "./home/Home";
 import SearchProduct from "./product/SearchProduct";
 import ProductDetail from "./product/ProductDetail";
 
-//Payment Process
+//Cart
 import Cart from "./cart/Cart";
-import Checkout from "./checkout/Checkout";
-import Payment from "./checkout/Payment";
 
-import PaymentSuccess from "./checkout/PaymentSuccess";
+//Payment Process
+import Checkout from "./paymentProcess/checkout/Checkout";
+import Payment from "./paymentProcess/Payment";
+import PaymentSuccess from "./paymentProcess/PaymentSuccess";
 
 export {
   Register,

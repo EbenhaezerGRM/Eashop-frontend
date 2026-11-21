@@ -1,7 +1,7 @@
 import { TicketPercent } from "lucide-react";
-import { Button, CheckButton, Modal } from "../../components/custom";
-import { formatPrice } from "../../utils/helper";
-import { MESSAGE } from "../../../config";
+import { Button, CheckButton, Modal } from "../../../components/custom";
+import { formatPrice } from "../../../utils/helper";
+import { MESSAGE } from "../../../../config";
 
 export interface Voucher {
   id: number;
