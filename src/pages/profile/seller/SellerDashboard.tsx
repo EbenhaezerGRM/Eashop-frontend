@@ -4,7 +4,7 @@ import {
   Ticket,
   ChevronRight,
   Store,
-  ClipboardList,
+  // ClipboardList,
 } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import {
@@ -13,7 +13,7 @@ import {
   MODAL_TITLE,
   PAGE_ROUTE_PATH,
 } from "../../../../config";
-import { formatDate, formatPrice } from "../../../utils/helper";
+// import { formatDate, formatPrice } from "../../../utils/helper";
 import { useApi } from "../../../api/useApi";
 import { BackLink } from "../../../components/custom";
 import { useModal } from "../../../contexts/ModalContext";
@@ -42,28 +42,28 @@ interface SellerProfile {
   updatedAt: string;
 }
 
-interface SellerOrderItem {
-  productName: string;
-  quantity: number;
-  unitPrice: number;
-  lineSubtotal: number;
-}
+// interface SellerOrderItem {
+//   productName: string;
+//   quantity: number;
+//   unitPrice: number;
+//   lineSubtotal: number;
+// }
 
-interface SellerOrder {
-  id: number;
-  customerName: string;
-  status: string;
-  totalPayable: number;
-  createdAt: string;
-  items: SellerOrderItem[];
-}
+// interface SellerOrder {
+//   id: number;
+//   customerName: string;
+//   status: string;
+//   totalPayable: number;
+//   createdAt: string;
+//   items: SellerOrderItem[];
+// }
 
 function SellerDashboard() {
   const { request } = useApi();
   const { handleOpenModalAlert } = useModal();
 
-  const [orders, setOrders] = useState<SellerOrder[]>([]);
-  const [isLoadingOrders, setIsLoadingOrders] = useState(false);
+  // const [orders, setOrders] = useState<SellerOrder[]>([]);
+  // const [isLoadingOrders, setIsLoadingOrders] = useState(false);
   const [isLoadingProfile, setIsLoadingProfile] = useState(false);
   const [sellerProfile, setSellerProfile] = useState<SellerProfile | null>(
     null,
@@ -94,130 +94,133 @@ function SellerDashboard() {
   }, [request, handleOpenModalAlert]);
 
   // Order History API Integration
-  const retrieveOrderHistory = useCallback(async () => {
-    setIsLoadingOrders(true);
+  // const retrieveOrderHistory = useCallback(async () => {
+  //   setIsLoadingOrders(true);
 
-    try {
-      // Temporary empty data until API is integrated
-      setOrders([]);
-    } finally {
-      setIsLoadingOrders(false);
-    }
-  }, []);
+  //   try {
+  //     // Temporary empty data until API is integrated
+  //     setOrders([]);
+  //   } finally {
+  //     setIsLoadingOrders(false);
+  //   }
+  // }, []);
 
   useEffect(() => {
     retrieveSellerProfile();
-    retrieveOrderHistory();
-  }, [retrieveSellerProfile, retrieveOrderHistory]);
+    // retrieveOrderHistory();
+  }, [
+    retrieveSellerProfile,
+    // retrieveOrderHistory
+  ]);
 
   // Order Status
-  const getOrderStatus = (status: string) => {
-    const statusConfig: Record<string, { label: string; className: string }> = {
-      PENDING: {
-        label: "Pending",
-        className: "bg-yellow-100 text-yellow-700",
-      },
-      PAID: {
-        label: "Paid",
-        className: "bg-green-100 text-green-700",
-      },
-      CANCELLED: {
-        label: "Cancelled",
-        className: "bg-red-100 text-red-700",
-      },
-    };
+  // const getOrderStatus = (status: string) => {
+  //   const statusConfig: Record<string, { label: string; className: string }> = {
+  //     PENDING: {
+  //       label: "Pending",
+  //       className: "bg-yellow-100 text-yellow-700",
+  //     },
+  //     PAID: {
+  //       label: "Paid",
+  //       className: "bg-green-100 text-green-700",
+  //     },
+  //     CANCELLED: {
+  //       label: "Cancelled",
+  //       className: "bg-red-100 text-red-700",
+  //     },
+  //   };
 
-    return (
-      statusConfig[status] || {
-        label: status,
-        className: "bg-gray-100 text-gray-700",
-      }
-    );
-  };
+  //   return (
+  //     statusConfig[status] || {
+  //       label: status,
+  //       className: "bg-gray-100 text-gray-700",
+  //     }
+  //   );
+  // };
 
-  const renderOrderHistory = () => {
-    if (isLoadingOrders) {
-      return (
-        <div className="py-12 text-center text-sm text-primary-text/60">
-          Loading orders...
-        </div>
-      );
-    }
+  // const renderOrderHistory = () => {
+  //   if (isLoadingOrders) {
+  //     return (
+  //       <div className="py-12 text-center text-sm text-primary-text/60">
+  //         Loading orders...
+  //       </div>
+  //     );
+  //   }
 
-    if (orders.length === 0) {
-      return (
-        <div className="flex flex-col items-center justify-center py-12 text-center">
-          <div className="flex h-14 w-14 items-center justify-center rounded-full bg-accent">
-            <ClipboardList className="h-6 w-6 text-primary-text/60" />
-          </div>
-          <p className="mt-4 font-medium text-primary-text">No orders yet</p>
-          <p className="mt-1 text-sm text-primary-text/60">
-            Orders from your customers will appear here.
-          </p>
-        </div>
-      );
-    }
+  //   if (orders.length === 0) {
+  //     return (
+  //       <div className="flex flex-col items-center justify-center py-12 text-center">
+  //         <div className="flex h-14 w-14 items-center justify-center rounded-full bg-accent">
+  //           <ClipboardList className="h-6 w-6 text-primary-text/60" />
+  //         </div>
+  //         <p className="mt-4 font-medium text-primary-text">No orders yet</p>
+  //         <p className="mt-1 text-sm text-primary-text/60">
+  //           Orders from your customers will appear here.
+  //         </p>
+  //       </div>
+  //     );
+  //   }
 
-    return (
-      <div className="divide-y divide-button/40">
-        {orders.map((order) => {
-          const status = getOrderStatus(order.status);
+  //   return (
+  //     <div className="divide-y divide-button/40">
+  //       {orders.map((order) => {
+  //         const status = getOrderStatus(order.status);
 
-          return (
-            <div key={order.id} className="py-5 first:pt-0 last:pb-0">
-              <div className="flex flex-wrap items-start justify-between gap-3">
-                <div>
-                  <p className="text-sm font-semibold text-primary-text">
-                    Order #{order.id}
-                  </p>
-                  <p className="mt-1 text-xs text-primary-text/60">
-                    {formatDate(order.createdAt)}
-                  </p>
-                  <p className="mt-1 text-sm text-primary-text">
-                    Customer: {order.customerName}
-                  </p>
-                </div>
+  //         return (
+  //           <div key={order.id} className="py-5 first:pt-0 last:pb-0">
+  //             <div className="flex flex-wrap items-start justify-between gap-3">
+  //               <div>
+  //                 <p className="text-sm font-semibold text-primary-text">
+  //                   Order #{order.id}
+  //                 </p>
+  //                 <p className="mt-1 text-xs text-primary-text/60">
+  //                   {formatDate(order.createdAt)}
+  //                 </p>
+  //                 <p className="mt-1 text-sm text-primary-text">
+  //                   Customer: {order.customerName}
+  //                 </p>
+  //               </div>
 
-                <span
-                  className={`rounded-full px-3 py-1 text-xs font-medium ${status.className}`}
-                >
-                  {status.label}
-                </span>
-              </div>
+  //               <span
+  //                 className={`rounded-full px-3 py-1 text-xs font-medium ${status.className}`}
+  //               >
+  //                 {status.label}
+  //               </span>
+  //             </div>
 
-              <div className="mt-4 space-y-2">
-                {order.items.map((item, index) => (
-                  <div
-                    key={`${order.id}-${index}`}
-                    className="flex justify-between gap-4 text-sm"
-                  >
-                    <div className="min-w-0">
-                      <p className="text-primary-text">{item.productName}</p>
-                      <p className="text-xs text-primary-text/60">
-                        {item.quantity} × {formatPrice(item.unitPrice)}
-                      </p>
-                    </div>
-                    <p className="shrink-0 font-medium text-primary-text">
-                      {formatPrice(item.lineSubtotal)}
-                    </p>
-                  </div>
-                ))}
-              </div>
+  //             <div className="mt-4 space-y-2">
+  //               {order.items.map((item, index) => (
+  //                 <div
+  //                   key={`${order.id}-${index}`}
+  //                   className="flex justify-between gap-4 text-sm"
+  //                 >
+  //                   <div className="min-w-0">
+  //                     <p className="text-primary-text">{item.productName}</p>
+  //                     <p className="text-xs text-primary-text/60">
+  //                       {item.quantity} × {formatPrice(item.unitPrice)}
+  //                     </p>
+  //                   </div>
+  //                   <p className="shrink-0 font-medium text-primary-text">
+  //                     {formatPrice(item.lineSubtotal)}
+  //                   </p>
+  //                 </div>
+  //               ))}
+  //             </div>
 
-              <div className="mt-4 flex items-center justify-between border-t border-button/40 pt-3">
-                <span className="text-sm text-primary-text/60">
-                  Order Total
-                </span>
-                <span className="font-semibold text-primary-text">
-                  {formatPrice(order.totalPayable)}
-                </span>
-              </div>
-            </div>
-          );
-        })}
-      </div>
-    );
-  };
+  //             <div className="mt-4 flex items-center justify-between border-t border-button/40 pt-3">
+  //               <span className="text-sm text-primary-text/60">
+  //                 Order Total
+  //               </span>
+  //               <span className="font-semibold text-primary-text">
+  //                 {formatPrice(order.totalPayable)}
+  //               </span>
+  //             </div>
+  //           </div>
+  //         );
+  //       })}
+  //     </div>
+  //   );
+  // };
 
   return (
     <div className="mx-auto w-[calc(100%-32px)] max-w-4xl py-10">
@@ -268,7 +271,7 @@ function SellerDashboard() {
         })}
       </div>
 
-      <section className="mt-10 rounded-2xl border border-button/60 bg-background p-5 sm:p-6">
+      {/* <section className="mt-10 rounded-2xl border border-button/60 bg-background p-5 sm:p-6">
         <div className="mb-6 flex items-center justify-between">
           <div>
             <h2 className="text-lg font-semibold text-primary-text">
@@ -289,7 +292,7 @@ function SellerDashboard() {
         </div>
 
         {renderOrderHistory()}
-      </section>
+      </section> */}
     </div>
   );
 }
