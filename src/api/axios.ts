@@ -6,7 +6,7 @@ const axiosInstance = axios.create({
   headers: {
     "Content-Type": "application/json",
   },
-  timeout: 30000,
+  timeout: 65000,
 });
 
 axiosInstance.interceptors.request.use(
@@ -23,6 +23,31 @@ axiosInstance.interceptors.request.use(
     return config;
   },
   (error) => Promise.reject(error),
+);
+
+axiosInstance.interceptors.response.use(
+  (response) => response,
+  async (error) => {
+    const config = error.config;
+    if (!config) return Promise.reject(error);
+
+    config._retryCount = config._retryCount || 0;
+    const maxRetries = 2;
+
+    const isColdStartError =
+      error.code === "ECONNABORTED" ||
+      !error.response ||
+      [502, 503, 504].includes(error.response.status);
+
+    if (isColdStartError && config._retryCount < maxRetries) {
+      config._retryCount += 1;
+
+      await new Promise((resolve) => setTimeout(resolve, 3000));
+      return axiosInstance(config);
+    }
+
+    return Promise.reject(error);
+  },
 );
 
 export default axiosInstance;
