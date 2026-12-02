@@ -187,7 +187,7 @@ function VoucherModal({
   );
 
   return (
-    <Modal open={open} title="Pilih Voucher" onClose={onClose}>
+    <Modal open={open} title="Select voucher" onClose={onClose}>
       <div className="max-h-[60vh] overflow-y-auto pr-1">
         {loading ? (
           <div className="py-8 text-center">
